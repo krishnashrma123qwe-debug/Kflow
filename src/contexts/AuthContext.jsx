@@ -1,0 +1,209 @@
+import { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import { supabase, isSupabaseConfigured } from '../lib/supabase'
+
+const AuthContext = createContext(null)
+
+// Demo user for when Supabase isn't configured
+const DEMO_USER = {
+  id: 'demo-user-001',
+  email: 'demo@contentforge.ai',
+  user_metadata: {
+    full_name: 'Demo User',
+    avatar_url: null
+  }
+}
+
+// Default user profile
+const DEFAULT_PROFILE = {
+  plan_tier: 'free',
+  credits_remaining: 50,
+  credits_monthly_limit: 50,
+  brand_voice: null,
+  full_name: 'Demo User',
+  avatar_url: null
+}
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null)
+  const [profile, setProfile] = useState(DEFAULT_PROFILE)
+  const [loading, setLoading] = useState(true)
+  const [isDemoMode, setIsDemoMode] = useState(!isSupabaseConfigured())
+
+  // Fetch user profile from Supabase
+  const fetchProfile = useCallback(async (userId) => {
+    if (isDemoMode) {
+      setProfile(DEFAULT_PROFILE)
+      return
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from('users')
+        .select('*')
+        .eq('id', userId)
+        .single()
+
+      if (error) throw error
+      if (data) setProfile(data)
+    } catch (err) {
+      console.warn('Profile fetch failed, using defaults:', err.message)
+      setProfile(DEFAULT_PROFILE)
+    }
+  }, [isDemoMode])
+
+  // Initialize auth state
+  useEffect(() => {
+    if (isDemoMode) {
+      // In demo mode, don't auto-login — wait for user action
+      setLoading(false)
+      return
+    }
+
+    // Check current session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null)
+      if (session?.user) fetchProfile(session.user.id)
+      setLoading(false)
+    })
+
+    // Listen for auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (_event, session) => {
+        setUser(session?.user ?? null)
+        if (session?.user) {
+          await fetchProfile(session.user.id)
+        } else {
+          setProfile(DEFAULT_PROFILE)
+        }
+      }
+    )
+
+    return () => subscription.unsubscribe()
+  }, [isDemoMode, fetchProfile])
+
+  // Sign up with email
+  const signUp = async (email, password, fullName) => {
+    if (isDemoMode) {
+      setUser({ ...DEMO_USER, email, user_metadata: { full_name: fullName } })
+      setProfile({ ...DEFAULT_PROFILE, full_name: fullName })
+      return { error: null }
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: fullName }
+      }
+    })
+    return { data, error }
+  }
+
+  // Sign in with email
+  const signIn = async (email, password) => {
+    if (isDemoMode) {
+      setUser({ ...DEMO_USER, email })
+      setProfile(DEFAULT_PROFILE)
+      return { error: null }
+    }
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    })
+    return { data, error }
+  }
+
+  // Sign in with Google OAuth
+  const signInWithGoogle = async () => {
+    if (isDemoMode) {
+      setUser(DEMO_USER)
+      setProfile(DEFAULT_PROFILE)
+      return { error: null }
+    }
+
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/dashboard`
+      }
+    })
+    return { data, error }
+  }
+
+  // Sign out
+  const signOut = async () => {
+    if (isDemoMode) {
+      setUser(null)
+      setProfile(DEFAULT_PROFILE)
+      return
+    }
+
+    await supabase.auth.signOut()
+    setUser(null)
+    setProfile(DEFAULT_PROFILE)
+  }
+
+  // Use credits
+  const useCredits = async (amount) => {
+    const newCredits = Math.max(0, profile.credits_remaining - amount)
+    setProfile(prev => ({
+      ...prev,
+      credits_remaining: newCredits
+    }))
+
+    // Persist to Supabase if not in demo mode
+    if (!isDemoMode && user) {
+      try {
+        await supabase
+          .from('users')
+          .update({ credits_remaining: newCredits })
+          .eq('id', user.id)
+      } catch (err) {
+        console.warn('Failed to update credits in database:', err.message)
+      }
+    }
+  }
+
+  // Check if user has enough credits
+  const hasCredits = (amount = 1) => {
+    return profile.credits_remaining >= amount
+  }
+
+  // Demo login shortcut
+  const loginAsDemo = () => {
+    setUser(DEMO_USER)
+    setProfile(DEFAULT_PROFILE)
+  }
+
+  const value = {
+    user,
+    profile,
+    loading,
+    isDemoMode,
+    signUp,
+    signIn,
+    signInWithGoogle,
+    signOut,
+    useCredits,
+    hasCredits,
+    loginAsDemo,
+    isAuthenticated: !!user
+  }
+
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  )
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext)
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider')
+  }
+  return context
+}
+
+export default AuthContext
