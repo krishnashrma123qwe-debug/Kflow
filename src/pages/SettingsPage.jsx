@@ -5,7 +5,7 @@ import { getAIStatus } from '../lib/ai-engine'
 import { motion } from 'framer-motion'
 
 export default function SettingsPage() {
-  const { profile, isDemoMode } = useAuth()
+  const { user, profile, updateProfile, isDemoMode } = useAuth()
   const [fullName, setFullName] = useState('')
   const [brandVoice, setBrandVoice] = useState('')
   const [apiKey, setApiKey] = useState('')
@@ -27,19 +27,18 @@ export default function SettingsPage() {
     setAiStatus(getAIStatus())
   }, [profile])
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault()
     setSavedMessage('')
 
-    // Save profile settings to localStorage (or Supabase if in production)
     try {
-      const updatedProfile = {
-        ...profile,
+      // Save profile settings to Supabase
+      const { error } = await updateProfile({
         full_name: fullName,
         brand_voice: brandVoice
-      }
-      // Simulate database save
-      localStorage.setItem('cf_profile_mock', JSON.stringify(updatedProfile))
+      })
+
+      if (error) throw error
       
       // Save local API overrides
       if (apiKey) localStorage.setItem('cf_openai_key', apiKey)
@@ -51,7 +50,7 @@ export default function SettingsPage() {
       setSavedMessage('✅ Settings saved successfully!')
       setTimeout(() => setSavedMessage(''), 3000)
     } catch (err) {
-      setSavedMessage('❌ Failed to save settings.')
+      setSavedMessage('❌ Failed to save settings: ' + err.message)
     }
   }
 
@@ -99,11 +98,11 @@ export default function SettingsPage() {
               <input 
                 type="email" 
                 className="input" 
-                value={profile?.email || 'demo@contentforge.ai'} 
+                value={user?.email || 'demo@contentforge.ai'} 
                 disabled 
                 style={{ opacity: 0.6, cursor: 'not-allowed' }}
               />
-              <span className="input-help">Email address cannot be changed in demo mode</span>
+              <span className="input-help">Email address cannot be changed</span>
             </div>
           </div>
 

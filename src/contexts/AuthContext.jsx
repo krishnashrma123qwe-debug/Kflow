@@ -176,6 +176,30 @@ export function AuthProvider({ children }) {
     setProfile(DEFAULT_PROFILE)
   }
 
+  // Update user profile in Supabase database
+  const updateProfile = async (updates) => {
+    const updated = { ...profile, ...updates }
+    setProfile(updated)
+
+    if (!isDemoMode && user) {
+      try {
+        const { error } = await supabase
+          .from('users')
+          .update({
+            full_name: updates.full_name,
+            brand_voice: updates.brand_voice
+          })
+          .eq('id', user.id)
+        if (error) throw error
+        return { error: null }
+      } catch (err) {
+        console.error('Error updating profile in Supabase:', err.message)
+        return { error: err }
+      }
+    }
+    return { error: null }
+  }
+
   const value = {
     user,
     profile,
@@ -188,6 +212,7 @@ export function AuthProvider({ children }) {
     useCredits,
     hasCredits,
     loginAsDemo,
+    updateProfile,
     isAuthenticated: !!user
   }
 

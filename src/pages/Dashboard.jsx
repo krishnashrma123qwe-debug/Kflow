@@ -60,7 +60,7 @@ function Dashboard() {
 
   useEffect(() => {
     try {
-      const stored = JSON.parse(localStorage.getItem('contentforge_history') || '[]')
+      const stored = JSON.parse(localStorage.getItem('cf_content_history') || '[]')
       setRecentContent(stored.length > 0 ? stored.slice(0, 6) : MOCK_CONTENT)
     } catch {
       setRecentContent(MOCK_CONTENT)
@@ -70,18 +70,18 @@ function Dashboard() {
   // Stats derived from localStorage / profile
   const totalCreated = (() => {
     try {
-      const stored = JSON.parse(localStorage.getItem('contentforge_history') || '[]')
-      return stored.length || 12
-    } catch { return 12 }
+      const stored = JSON.parse(localStorage.getItem('cf_content_history') || '[]')
+      return stored.length || 0
+    } catch { return 0 }
   })()
 
   const wordsGenerated = (() => {
     try {
-      const stored = JSON.parse(localStorage.getItem('contentforge_history') || '[]')
-      if (stored.length === 0) return '8.4k'
-      const total = stored.reduce((sum, item) => sum + (item.content?.split(/\s+/).length || 0), 0)
+      const stored = JSON.parse(localStorage.getItem('cf_content_history') || '[]')
+      if (stored.length === 0) return '0'
+      const total = stored.reduce((sum, item) => sum + (item.wordCount || item.content?.split(/\s+/).length || 0), 0)
       return total > 1000 ? `${(total / 1000).toFixed(1)}k` : total.toString()
-    } catch { return '8.4k' }
+    } catch { return '0' }
   })()
 
   const creditsRemaining = profile?.credits_remaining ?? 50
@@ -119,7 +119,7 @@ function Dashboard() {
   const handleDelete = (id) => {
     const updated = recentContent.filter((item) => item.id !== id)
     setRecentContent(updated)
-    try { localStorage.setItem('contentforge_history', JSON.stringify(updated)) } catch {}
+    try { localStorage.setItem('cf_content_history', JSON.stringify(updated)) } catch {}
   }
 
   /* ──────────────────────────────────────
