@@ -407,28 +407,10 @@ export default function LandingPage() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.7, delay: 0.7 }}
           >
-            ✦ Trusted by <strong>2,000+</strong> creators &amp; marketers &nbsp;·&nbsp; ★★★★★ 4.9/5 avg rating
+            ✦ ★★★★★ Rating · 100% Free to Get Started
           </motion.p>
         </div>
       </section>
-
-      {/* ================================================================
-          3. TRUST / LOGOS BAR
-          ================================================================ */}
-      <Section className="lp-trust" id="trust">
-        <div className="container">
-          <motion.p className="lp-trust__label" variants={fadeIn}>
-            Trusted by teams at
-          </motion.p>
-          <motion.div className="lp-trust__logos" variants={staggerContainer}>
-            {TRUST_LOGOS.map((name, i) => (
-              <motion.span key={name} className="lp-trust__logo" variants={fadeIn} custom={i}>
-                {name}
-              </motion.span>
-            ))}
-          </motion.div>
-        </div>
-      </Section>
 
       {/* ================================================================
           4. FEATURES GRID
@@ -617,37 +599,7 @@ export default function LandingPage() {
         </div>
       </Section>
 
-      {/* ================================================================
-          8. TESTIMONIALS
-          ================================================================ */}
-      <Section className="lp-testimonials section" id="testimonials">
-        <div className="container">
-          <motion.p className="lp-section-label" variants={fadeUp}>Testimonials</motion.p>
-          <motion.h2 className="lp-section-title" variants={fadeUp} custom={1}>
-            Loved by <span className="text-gradient">Creators Worldwide</span>
-          </motion.h2>
 
-          <motion.div className="lp-testimonials__grid" variants={staggerContainer}>
-            {TESTIMONIALS.map((t, i) => (
-              <motion.div key={t.name} className="lp-testimonial-card" variants={fadeUp} custom={i}>
-                <div className="lp-testimonial-card__stars">
-                  {'★'.repeat(t.stars)}
-                </div>
-                <p className="lp-testimonial-card__quote">"{t.quote}"</p>
-                <div className="lp-testimonial-card__author">
-                  <div className="lp-testimonial-card__avatar" style={{ background: t.color }}>
-                    {t.initials}
-                  </div>
-                  <div>
-                    <p className="lp-testimonial-card__name">{t.name}</p>
-                    <p className="lp-testimonial-card__role">{t.role}</p>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </Section>
 
       {/* ================================================================
           9. FAQ

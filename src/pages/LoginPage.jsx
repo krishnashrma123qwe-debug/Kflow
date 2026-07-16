@@ -91,7 +91,19 @@ export default function LoginPage() {
           </div>
 
           <div className="input-group">
-            <label className="input-label" htmlFor="password">Password</label>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <label className="input-label" htmlFor="password">Password</label>
+              <a 
+                href="#" 
+                onClick={(e) => {
+                  e.preventDefault()
+                  alert('Forgot password? Please contact support at krishnashrma123qwe@gmail.com to reset your credentials.')
+                }}
+                style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-primary)', textDecoration: 'none', fontWeight: 500 }}
+              >
+                Forgot password?
+              </a>
+            </div>
             <input
               id="password"
               type="password"
