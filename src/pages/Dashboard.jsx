@@ -42,28 +42,19 @@ function formatDate() {
   })
 }
 
-// ── Mock recent content (falls back when nothing in localStorage) ──
-const MOCK_CONTENT = [
-  { id: '1', title: 'LinkedIn Growth Strategy Post', type: 'Post', platform: 'LinkedIn', date: '2026-07-08', content: 'I made a mistake that cost me 6 months...' },
-  { id: '2', title: 'Product Launch Tweet Thread', type: 'Thread', platform: 'Twitter', date: '2026-07-07', content: 'Excited to announce our new feature...' },
-  { id: '3', title: 'Weekly Newsletter #42', type: 'Email', platform: 'Email', date: '2026-07-06', content: 'Hey there, I\'ll keep this short...' },
-  { id: '4', title: 'Instagram Reel Script', type: 'Script', platform: 'Instagram', date: '2026-07-05', content: 'Stop scrolling! Here\'s why...' },
-  { id: '5', title: 'Blog: Content Marketing in 2026', type: 'Article', platform: 'Blog', date: '2026-07-04', content: 'Content marketing isn\'t dead...' },
-]
-
 function Dashboard() {
   const { profile } = useAuth()
   const aiStatus = useMemo(() => getAIStatus(), [])
 
-  // Load content history from localStorage (saved by other pages) or use mock
+  // Load content history from localStorage (saved by other pages)
   const [recentContent, setRecentContent] = useState([])
 
   useEffect(() => {
     try {
       const stored = JSON.parse(localStorage.getItem('cf_content_history') || '[]')
-      setRecentContent(stored.length > 0 ? stored.slice(0, 6) : MOCK_CONTENT)
+      setRecentContent(stored.slice(0, 6))
     } catch {
-      setRecentContent(MOCK_CONTENT)
+      setRecentContent([])
     }
   }, [])
 
