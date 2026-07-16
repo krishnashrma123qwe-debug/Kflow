@@ -130,10 +130,10 @@ export default function SettingsPage() {
           <div className="card settings-section">
             <h2 className="settings-section__title">🔑 AI API Integrations</h2>
             <p className="settings-section__desc">
-              ContentForge runs on OpenAI and Google Gemini APIs. Paste your own API keys below to unlock custom models and avoid rate limits. Keys are stored locally on your device.
+              Paste your own API keys to unlock custom models and bypass rate limits.
             </p>
-            <p className="settings-section__desc" style={{ marginTop: '8px', fontSize: 'var(--text-xs)', opacity: 0.8 }}>
-              🔒 Your keys are stored in your browser's local storage and are never sent to our servers. They are only used to communicate directly with OpenAI/Google on your behalf.
+            <p className="settings-section__desc" style={{ marginTop: '8px', fontSize: 'var(--text-xs)' }}>
+              <strong>🔒 Keys are stored locally on your device and never sent to our servers.</strong>
             </p>
             <div className="divider"></div>
             
