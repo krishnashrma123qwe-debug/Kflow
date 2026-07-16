@@ -16,6 +16,8 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const PricingPage = lazy(() => import('./pages/PricingPage'))
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
 const TermsPage = lazy(() => import('./pages/TermsPage'))
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
 
 // Loading spinner component
 function LoadingScreen() {
@@ -109,6 +111,12 @@ function AppRoutes() {
         } />
         <Route path="/signup" element={
           <PublicRoute><SignupPage /></PublicRoute>
+        } />
+        <Route path="/forgot-password" element={
+          <PublicRoute><ForgotPasswordPage /></PublicRoute>
+        } />
+        <Route path="/reset-password" element={
+          <ResetPasswordPage />
         } />
 
         {/* Protected dashboard routes */}
