@@ -3,15 +3,21 @@
  * Smart routing between AI providers with streaming support
  */
 
-const OPENAI_API_KEY = import.meta.env.VITE_OPENAI_API_KEY || ''
-const GOOGLE_AI_API_KEY = import.meta.env.VITE_GOOGLE_AI_API_KEY || ''
+// Dynamic API key resolution (prioritizes user keys in localStorage for BYOK)
+function getOpenApiKey() {
+  return localStorage.getItem('cf_openai_key') || import.meta.env.VITE_OPENAI_API_KEY || ''
+}
+
+function getGoogleApiKey() {
+  return localStorage.getItem('cf_gemini_key') || import.meta.env.VITE_GOOGLE_AI_API_KEY || ''
+}
 
 /**
  * Determine which AI provider to use based on available keys and content type
  */
 function getProvider(contentType) {
-  if (OPENAI_API_KEY) return 'openai'
-  if (GOOGLE_AI_API_KEY) return 'google'
+  if (getOpenApiKey()) return 'openai'
+  if (getGoogleApiKey()) return 'google'
   return 'demo' // Fallback demo mode with pre-written responses
 }
 
@@ -87,7 +93,7 @@ async function generateWithOpenAI(prompt, systemPrompt, onChunk) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${OPENAI_API_KEY}`
+      'Authorization': `Bearer ${getOpenApiKey()}`
     },
     body: JSON.stringify({
       model: getModel('general'),
@@ -142,7 +148,7 @@ async function generateWithOpenAI(prompt, systemPrompt, onChunk) {
  */
 async function generateWithGoogle(prompt, systemPrompt, onChunk) {
   const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key=${GOOGLE_AI_API_KEY}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key=${getGoogleApiKey()}`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -486,10 +492,12 @@ export async function bulkGenerate({
  * Get available AI providers status
  */
 export function getAIStatus() {
+  const okey = getOpenApiKey()
+  const gkey = getGoogleApiKey()
   return {
-    openai: !!OPENAI_API_KEY,
-    google: !!GOOGLE_AI_API_KEY,
-    demo: !OPENAI_API_KEY && !GOOGLE_AI_API_KEY,
+    openai: !!okey,
+    google: !!gkey,
+    demo: !okey && !gkey,
     activeProvider: getProvider('general')
   }
 }
