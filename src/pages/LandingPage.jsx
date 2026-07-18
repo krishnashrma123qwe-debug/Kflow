@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 
 /* ==========================================================================
-   kAI — Landing Page
+   Kflow-ai — Landing Page
    A premium, conversion-focused landing page with 11 sections.
    All styles are co-located via an inline <style> tag.
    ========================================================================== */
@@ -153,7 +153,7 @@ const TESTIMONIALS = [
     initials: 'SC',
     color: 'var(--gradient-primary)',
     stars: 5,
-    quote: "kAI cut my content creation time by 80%. I went from spending a full day writing to having a week's worth of posts in under 15 minutes. Absolute game-changer.",
+    quote: "Kflow-ai cut my content creation time by 80%. I went from spending a full day writing to having a week's worth of posts in under 15 minutes. Absolute game-changer.",
   },
   {
     name: 'Marcus Johnson',
@@ -169,14 +169,14 @@ const TESTIMONIALS = [
     initials: 'PP',
     color: 'var(--gradient-accent)',
     stars: 5,
-    quote: 'We manage content for 12 clients. kAI helped us scale without hiring more writers. The repurposing tool alone saves us 20+ hours per week.',
+    quote: 'We manage content for 12 clients. Kflow-ai helped us scale without hiring more writers. The repurposing tool alone saves us 20+ hours per week.',
   },
 ]
 
 const FAQ_DATA = [
   {
-    q: 'What is kAI?',
-    a: 'kAI is an AI-powered content creation platform that helps creators, marketers, and businesses generate high-quality written content in seconds. From blog posts to social media captions, our platform covers every content type you need.',
+    q: 'What is Kflow-ai?',
+    a: 'Kflow-ai is an AI-powered content creation platform that helps creators, marketers, and businesses generate high-quality written content in seconds. From blog posts to social media captions, our platform covers every content type you need.',
   },
   {
     q: 'How does the AI work?',
@@ -188,11 +188,11 @@ const FAQ_DATA = [
   },
   {
     q: 'What platforms do you support?',
-    a: 'kAI supports export for Twitter/X, LinkedIn, Instagram, Facebook, WordPress, Medium, Substack, email newsletters, and more. Each export is optimized for the platform\'s best practices.',
+    a: 'Kflow-ai supports export for Twitter/X, LinkedIn, Instagram, Facebook, WordPress, Medium, Substack, email newsletters, and more. Each export is optimized for the platform\'s best practices.',
   },
   {
     q: 'How is this different from ChatGPT?',
-    a: 'While ChatGPT is a general-purpose AI, kAI is purpose-built for content creation. We offer 50+ templates, brand voice training, content calendars, repurposing workflows, and multi-platform export — all in one integrated workspace.',
+    a: 'While ChatGPT is a general-purpose AI, Kflow-ai is purpose-built for content creation. We offer 50+ templates, brand voice training, content calendars, repurposing workflows, and multi-platform export — all in one integrated workspace.',
   },
   {
     q: 'Can I cancel anytime?',
@@ -291,7 +291,7 @@ export default function LandingPage() {
           {/* Logo */}
           <Link to="/" className="lp-nav__logo">
             <span className="lp-nav__logo-icon">⚡</span>
-            <span className="lp-nav__logo-text">kAI</span>
+            <span className="lp-nav__logo-text">Kflow-ai</span>
           </Link>
 
           {/* Desktop links */}
@@ -471,7 +471,7 @@ export default function LandingPage() {
             See the AI <span className="text-gradient">in Action</span>
           </motion.h2>
           <motion.p className="lp-section-subtitle" variants={fadeUp} custom={2}>
-            Type a topic and watch kAI generate publish-ready content instantly.
+            Type a topic and watch Kflow-ai generate publish-ready content instantly.
           </motion.p>
 
           <motion.div className="lp-demo__window" variants={fadeUp} custom={3}>
@@ -480,7 +480,7 @@ export default function LandingPage() {
               <span className="lp-demo__dot lp-demo__dot--red" />
               <span className="lp-demo__dot lp-demo__dot--yellow" />
               <span className="lp-demo__dot lp-demo__dot--green" />
-              <span className="lp-demo__chrome-title">kAI — Generator</span>
+              <span className="lp-demo__chrome-title">Kflow-ai — Generator</span>
             </div>
 
             <div className="lp-demo__body">
@@ -655,7 +655,7 @@ export default function LandingPage() {
             Ready to <span className="text-gradient">10× Your Content?</span>
           </motion.h2>
           <motion.p className="lp-cta__subtitle" variants={fadeUp} custom={1}>
-            Join 2,000+ creators already using kAI. Start free — no credit card required.
+            Join 2,000+ creators already using Kflow-ai. Start free — no credit card required.
           </motion.p>
           <motion.div variants={fadeUp} custom={2}>
             <Link to="/signup" className="btn btn--primary btn--lg">
@@ -675,7 +675,7 @@ export default function LandingPage() {
             <div className="lp-footer__brand">
               <Link to="/" className="lp-nav__logo">
                 <span className="lp-nav__logo-icon">⚡</span>
-                <span className="lp-nav__logo-text">kAI</span>
+                <span className="lp-nav__logo-text">Kflow-ai</span>
               </Link>
               <p className="lp-footer__tagline">
                 AI-powered content creation for modern creators and marketing teams.
@@ -712,7 +712,7 @@ export default function LandingPage() {
           </div>
 
           <div className="lp-footer__bottom">
-            <p>© 2025 kAI. All rights reserved.</p>
+            <p>© 2025 Kflow-ai. All rights reserved.</p>
             <p>Made with ❤️ for creators everywhere.</p>
           </div>
         </div>

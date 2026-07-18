@@ -6,7 +6,7 @@ const AuthContext = createContext(null)
 // Demo user for when Supabase isn't configured
 const DEMO_USER = {
   id: 'demo-user-001',
-  email: 'demo@kai.ai',
+  email: 'demo@kflow-ai.ai',
   user_metadata: {
     full_name: 'Demo User',
     avatar_url: null

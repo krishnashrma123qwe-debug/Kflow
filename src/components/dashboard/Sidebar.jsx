@@ -159,7 +159,7 @@ function Sidebar() {
         <div className="sidebar__logo">
           <Link to="/dashboard" className="sidebar__logo-link">
             <span className="sidebar__logo-icon">⚡</span>
-            {!collapsed && <span className="sidebar__logo-text">kAI</span>}
+            {!collapsed && <span className="sidebar__logo-text">Kflow-ai</span>}
           </Link>
           {/* Collapse toggle — desktop only */}
           <button

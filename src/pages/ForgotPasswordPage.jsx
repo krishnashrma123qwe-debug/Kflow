@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
       >
         <Link to="/" className="auth-card__logo">
           <span className="auth-card__logo-icon">⚡</span>
-          <span className="text-gradient">kAI</span>
+          <span className="text-gradient">Kflow-ai</span>
         </Link>
 
         <h1 className="auth-card__title">Reset Password</h1>

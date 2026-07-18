@@ -1,5 +1,5 @@
 /**
- * kAI — Template Library
+ * Kflow-ai — Template Library
  * 50+ pre-built content templates organized by category
  */
 
@@ -190,7 +190,7 @@ export const TEMPLATES = [
     description: 'First email new subscribers receive',
     creditCost: 5,
     fields: [
-      { id: 'product', label: 'Product/brand name', type: 'text', placeholder: 'e.g., kAI' },
+      { id: 'product', label: 'Product/brand name', type: 'text', placeholder: 'e.g., Kflow-ai' },
       { id: 'benefit', label: 'Main benefit you deliver', type: 'text', placeholder: 'e.g., Create a week of content in 10 minutes' }
     ],
     promptTemplate: 'Write a welcome email for new subscribers of {product}. Main benefit: {benefit}. Include: Warm greeting, what they can expect, one quick win they can get right now, and a CTA to get started. Include subject line.'
@@ -298,7 +298,7 @@ export const TEMPLATES = [
     description: 'Memorable brand taglines and slogans',
     creditCost: 3,
     fields: [
-      { id: 'brand', label: 'Brand/product name', type: 'text', placeholder: 'e.g., kAI' },
+      { id: 'brand', label: 'Brand/product name', type: 'text', placeholder: 'e.g., Kflow-ai' },
       { id: 'vibe', label: 'Brand personality', type: 'text', placeholder: 'e.g., Bold, innovative, approachable' }
     ],
     promptTemplate: 'Generate 10 tagline/slogan options for: {brand}. Brand personality: {vibe}. Mix styles: catchy, clever, bold, simple. Each should be under 10 words. No explanations, just the taglines numbered 1-10.'
@@ -314,7 +314,7 @@ export const TEMPLATES = [
     creditCost: 8,
     fields: [
       { id: 'announcement', label: 'What are you announcing?', type: 'text', placeholder: 'e.g., Launch of our new AI content platform' },
-      { id: 'company', label: 'Company name', type: 'text', placeholder: 'e.g., kAI' },
+      { id: 'company', label: 'Company name', type: 'text', placeholder: 'e.g., Kflow-ai' },
       { id: 'details', label: 'Key details', type: 'textarea', placeholder: 'e.g., Features, pricing, launch date, quotes from founders' }
     ],
     promptTemplate: 'Write a professional press release announcing: {announcement}. Company: {company}. Details: {details}. Include: Headline, dateline, lead paragraph, body (2-3 paragraphs), quote from CEO, boilerplate "About" section.'
@@ -327,7 +327,7 @@ export const TEMPLATES = [
     description: 'Slide-by-slide text for investor pitch deck',
     creditCost: 10,
     fields: [
-      { id: 'startup', label: 'Startup name and what you do', type: 'text', placeholder: 'e.g., kAI - AI content generation for SMBs' },
+      { id: 'startup', label: 'Startup name and what you do', type: 'text', placeholder: 'e.g., Kflow-ai - AI content generation for SMBs' },
       { id: 'traction', label: 'Traction/stats (optional)', type: 'text', placeholder: 'e.g., 500 users, $5K MRR, 20% week-over-week growth' }
     ],
     promptTemplate: 'Write text for a 10-slide pitch deck for: {startup}. Traction: {traction}. Slides: 1) Title, 2) Problem, 3) Solution, 4) Market Size, 5) Product, 6) Business Model, 7) Traction, 8) Team, 9) Competition, 10) The Ask. Keep each slide to 3-5 bullet points.'
@@ -355,7 +355,7 @@ export const TEMPLATES = [
     creditCost: 3,
     fields: [
       { id: 'name', label: 'Your name', type: 'text', placeholder: 'e.g., Sarah Chen' },
-      { id: 'role', label: 'Your role/title', type: 'text', placeholder: 'e.g., Founder & CEO of kAI' },
+      { id: 'role', label: 'Your role/title', type: 'text', placeholder: 'e.g., Founder & CEO of Kflow-ai' },
       { id: 'highlights', label: 'Key achievements/interests', type: 'textarea', placeholder: 'e.g., 10+ years in marketing, built 3 SaaS products, TEDx speaker' },
       { id: 'length', label: 'Bio length', type: 'select', options: ['One sentence', 'Short (50 words)', 'Medium (100 words)', 'Full (200 words)'] }
     ],
@@ -384,7 +384,7 @@ export const TEMPLATES = [
     description: 'Compare your product vs competitors',
     creditCost: 8,
     fields: [
-      { id: 'your_product', label: 'Your product', type: 'text', placeholder: 'e.g., kAI' },
+      { id: 'your_product', label: 'Your product', type: 'text', placeholder: 'e.g., Kflow-ai' },
       { id: 'competitors', label: 'Competitors', type: 'text', placeholder: 'e.g., Jasper, Copy.ai, Writesonic' }
     ],
     promptTemplate: 'Write a fair, SEO-optimized product comparison article: {your_product} vs {competitors}. Include a comparison table, pros/cons for each, pricing comparison, and a recommendation. Be honest — don\'t just bash competitors.'

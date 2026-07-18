@@ -52,7 +52,7 @@ export default function PricingPage() {
       <header className="pricing-header container">
         <Link to="/" className="pricing-logo">
           <span className="pricing-logo-icon">⚡</span>
-          <span className="pricing-logo-text text-gradient">kAI</span>
+          <span className="pricing-logo-text text-gradient">Kflow-ai</span>
         </Link>
         <Link to="/dashboard" className="btn btn--secondary btn--sm">Go to Dashboard</Link>
       </header>
