@@ -52,7 +52,7 @@ export default function LoginPage() {
       >
         <Link to="/" className="auth-card__logo">
           <span className="auth-card__logo-icon">⚡</span>
-          <span className="text-gradient">ContentForge AI</span>
+          <span className="text-gradient">kAI</span>
         </Link>
 
         <h1 className="auth-card__title">Welcome back</h1>

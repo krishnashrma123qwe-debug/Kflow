@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 
 /* ==========================================================================
-   ContentForge AI — Landing Page
+   kAI — Landing Page
    A premium, conversion-focused landing page with 11 sections.
    All styles are co-located via an inline <style> tag.
    ========================================================================== */
@@ -153,7 +153,7 @@ const TESTIMONIALS = [
     initials: 'SC',
     color: 'var(--gradient-primary)',
     stars: 5,
-    quote: "ContentForge cut my content creation time by 80%. I went from spending a full day writing to having a week's worth of posts in under 15 minutes. Absolute game-changer.",
+    quote: "kAI cut my content creation time by 80%. I went from spending a full day writing to having a week's worth of posts in under 15 minutes. Absolute game-changer.",
   },
   {
     name: 'Marcus Johnson',
@@ -169,14 +169,14 @@ const TESTIMONIALS = [
     initials: 'PP',
     color: 'var(--gradient-accent)',
     stars: 5,
-    quote: 'We manage content for 12 clients. ContentForge helped us scale without hiring more writers. The repurposing tool alone saves us 20+ hours per week.',
+    quote: 'We manage content for 12 clients. kAI helped us scale without hiring more writers. The repurposing tool alone saves us 20+ hours per week.',
   },
 ]
 
 const FAQ_DATA = [
   {
-    q: 'What is ContentForge AI?',
-    a: 'ContentForge AI is an AI-powered content creation platform that helps creators, marketers, and businesses generate high-quality written content in seconds. From blog posts to social media captions, our platform covers every content type you need.',
+    q: 'What is kAI?',
+    a: 'kAI is an AI-powered content creation platform that helps creators, marketers, and businesses generate high-quality written content in seconds. From blog posts to social media captions, our platform covers every content type you need.',
   },
   {
     q: 'How does the AI work?',
@@ -188,11 +188,11 @@ const FAQ_DATA = [
   },
   {
     q: 'What platforms do you support?',
-    a: 'ContentForge supports export for Twitter/X, LinkedIn, Instagram, Facebook, WordPress, Medium, Substack, email newsletters, and more. Each export is optimized for the platform\'s best practices.',
+    a: 'kAI supports export for Twitter/X, LinkedIn, Instagram, Facebook, WordPress, Medium, Substack, email newsletters, and more. Each export is optimized for the platform\'s best practices.',
   },
   {
     q: 'How is this different from ChatGPT?',
-    a: 'While ChatGPT is a general-purpose AI, ContentForge is purpose-built for content creation. We offer 50+ templates, brand voice training, content calendars, repurposing workflows, and multi-platform export — all in one integrated workspace.',
+    a: 'While ChatGPT is a general-purpose AI, kAI is purpose-built for content creation. We offer 50+ templates, brand voice training, content calendars, repurposing workflows, and multi-platform export — all in one integrated workspace.',
   },
   {
     q: 'Can I cancel anytime?',
@@ -291,7 +291,7 @@ export default function LandingPage() {
           {/* Logo */}
           <Link to="/" className="lp-nav__logo">
             <span className="lp-nav__logo-icon">⚡</span>
-            <span className="lp-nav__logo-text">ContentForge AI</span>
+            <span className="lp-nav__logo-text">kAI</span>
           </Link>
 
           {/* Desktop links */}
@@ -471,7 +471,7 @@ export default function LandingPage() {
             See the AI <span className="text-gradient">in Action</span>
           </motion.h2>
           <motion.p className="lp-section-subtitle" variants={fadeUp} custom={2}>
-            Type a topic and watch ContentForge generate publish-ready content instantly.
+            Type a topic and watch kAI generate publish-ready content instantly.
           </motion.p>
 
           <motion.div className="lp-demo__window" variants={fadeUp} custom={3}>
@@ -480,7 +480,7 @@ export default function LandingPage() {
               <span className="lp-demo__dot lp-demo__dot--red" />
               <span className="lp-demo__dot lp-demo__dot--yellow" />
               <span className="lp-demo__dot lp-demo__dot--green" />
-              <span className="lp-demo__chrome-title">ContentForge AI — Generator</span>
+              <span className="lp-demo__chrome-title">kAI — Generator</span>
             </div>
 
             <div className="lp-demo__body">
@@ -655,7 +655,7 @@ export default function LandingPage() {
             Ready to <span className="text-gradient">10× Your Content?</span>
           </motion.h2>
           <motion.p className="lp-cta__subtitle" variants={fadeUp} custom={1}>
-            Join 2,000+ creators already using ContentForge AI. Start free — no credit card required.
+            Join 2,000+ creators already using kAI. Start free — no credit card required.
           </motion.p>
           <motion.div variants={fadeUp} custom={2}>
             <Link to="/signup" className="btn btn--primary btn--lg">
@@ -675,7 +675,7 @@ export default function LandingPage() {
             <div className="lp-footer__brand">
               <Link to="/" className="lp-nav__logo">
                 <span className="lp-nav__logo-icon">⚡</span>
-                <span className="lp-nav__logo-text">ContentForge AI</span>
+                <span className="lp-nav__logo-text">kAI</span>
               </Link>
               <p className="lp-footer__tagline">
                 AI-powered content creation for modern creators and marketing teams.
@@ -712,7 +712,7 @@ export default function LandingPage() {
           </div>
 
           <div className="lp-footer__bottom">
-            <p>© 2025 ContentForge AI. All rights reserved.</p>
+            <p>© 2025 kAI. All rights reserved.</p>
             <p>Made with ❤️ for creators everywhere.</p>
           </div>
         </div>
@@ -932,7 +932,7 @@ const landingStyles = `
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 80% 60% at 50% 40%, rgba(124, 58, 237, 0.15) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 60% at 50% 40%, rgba(16, 185, 129, 0.15) 0%, transparent 60%),
     radial-gradient(ellipse 60% 50% at 70% 60%, rgba(37, 99, 235, 0.12) 0%, transparent 50%),
     radial-gradient(ellipse 40% 40% at 30% 70%, rgba(6, 182, 212, 0.08) 0%, transparent 50%);
   animation: heroGlow 8s ease-in-out infinite alternate;
@@ -1113,7 +1113,7 @@ const landingStyles = `
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.05), rgba(6, 182, 212, 0.03));
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(6, 182, 212, 0.03));
   opacity: 0;
   transition: opacity var(--transition-base);
 }
@@ -1121,7 +1121,7 @@ const landingStyles = `
 .lp-feature-card:hover {
   transform: translateY(-6px);
   border-color: var(--border-light);
-  box-shadow: var(--shadow-lg), 0 0 40px rgba(124, 58, 237, 0.08);
+  box-shadow: var(--shadow-lg), 0 0 40px rgba(16, 185, 129, 0.08);
 }
 
 .lp-feature-card:hover::before {
@@ -1719,7 +1719,7 @@ const landingStyles = `
 
 .lp-faq-item--open {
   border-color: var(--accent-primary);
-  box-shadow: 0 0 20px rgba(124, 58, 237, 0.08);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.08);
 }
 
 .lp-faq-item__q {
@@ -1776,7 +1776,7 @@ const landingStyles = `
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: radial-gradient(ellipse, rgba(124, 58, 237, 0.15) 0%, rgba(37, 99, 235, 0.08) 40%, transparent 70%);
+  background: radial-gradient(ellipse, rgba(16, 185, 129, 0.15) 0%, rgba(37, 99, 235, 0.08) 40%, transparent 70%);
   z-index: 0;
   pointer-events: none;
 }

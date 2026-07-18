@@ -6,7 +6,7 @@ export default function PrivacyPage() {
       <header className="policy-header container">
         <Link to="/" className="policy-logo">
           <span className="policy-logo-icon">⚡</span>
-          <span className="policy-logo-text text-gradient">ContentForge AI</span>
+          <span className="policy-logo-text text-gradient">kAI</span>
         </Link>
         <Link to="/" className="btn btn--secondary btn--sm">Back to Home</Link>
       </header>
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
 
         <div className="policy-content">
           <p>
-            At ContentForge AI, we respect your privacy and are committed to protecting it. This Privacy Policy describes how we collect, use, process, and disclose your personal data when you use our SaaS application, website, and services.
+            At kAI, we respect your privacy and are committed to protecting it. This Privacy Policy describes how we collect, use, process, and disclose your personal data when you use our SaaS application, website, and services.
           </p>
 
           <h2>1. Information We Collect</h2>
@@ -58,7 +58,7 @@ export default function PrivacyPage() {
 
           <h2>5. Your Rights (GDPR & CCPA)</h2>
           <p>
-            Depending on your location, you have the right to access, rectify, or delete your personal data stored on our platform. You can delete your content history directly from your dashboard or request full account deletion by emailing support@contentforge.ai.
+            Depending on your location, you have the right to access, rectify, or delete your personal data stored on our platform. You can delete your content history directly from your dashboard or request full account deletion by emailing support@kai.ai.
           </p>
 
           <h2>6. Changes to this Policy</h2>
@@ -68,7 +68,7 @@ export default function PrivacyPage() {
 
           <h2>7. Contact Us</h2>
           <p>
-            If you have any questions or concerns regarding this Privacy Policy, please contact us at <strong>support@contentforge.ai</strong>.
+            If you have any questions or concerns regarding this Privacy Policy, please contact us at <strong>support@kai.ai</strong>.
           </p>
         </div>
       </main>

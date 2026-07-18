@@ -159,7 +159,7 @@ function Sidebar() {
         <div className="sidebar__logo">
           <Link to="/dashboard" className="sidebar__logo-link">
             <span className="sidebar__logo-icon">⚡</span>
-            {!collapsed && <span className="sidebar__logo-text">ContentForge AI</span>}
+            {!collapsed && <span className="sidebar__logo-text">kAI</span>}
           </Link>
           {/* Collapse toggle — desktop only */}
           <button
@@ -442,7 +442,7 @@ function Sidebar() {
           font-weight: 600;
           text-decoration: none;
           transition: all var(--transition-base);
-          box-shadow: 0 0 16px rgba(124, 58, 237, 0.2);
+          box-shadow: 0 0 16px rgba(16, 185, 129, 0.2);
         }
 
         .sidebar__upgrade:hover {

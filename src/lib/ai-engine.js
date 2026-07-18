@@ -1,5 +1,5 @@
 /**
- * ContentForge AI — AI Engine
+ * kAI — AI Engine
  * Smart routing between AI providers with streaming support
  */
 
@@ -38,7 +38,7 @@ function getModel(contentType) {
 function buildSystemPrompt(options = {}) {
   const { tone = 'professional', platform = 'general', brandVoice = null } = options
 
-  let systemPrompt = `You are ContentForge AI, an expert content writer and marketing strategist. You create compelling, engaging content that drives results.
+  let systemPrompt = `You are kAI, an expert content writer and marketing strategist. You create compelling, engaging content that drives results.
 
 RULES:
 - Write ONLY the requested content — no explanations, no preamble, no "Here's your content:"
@@ -316,7 +316,7 @@ The result?
 Want to try it tomorrow? Just reply "I'M IN" and I'll send you my complete framework.
 
 Talk soon,
-The ContentForge Team
+The kAI Team
 
 P.S. This email was written in 30 seconds using AI. The irony is not lost on me. 😄`,
 

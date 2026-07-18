@@ -98,7 +98,7 @@ export default function SettingsPage() {
               <input 
                 type="email" 
                 className="input" 
-                value={user?.email || 'demo@contentforge.ai'} 
+                value={user?.email || 'demo@kai.ai'} 
                 disabled 
                 style={{ opacity: 0.6, cursor: 'not-allowed' }}
               />
@@ -118,7 +118,7 @@ export default function SettingsPage() {
               <label className="input-label">Brand Voice Description</label>
               <textarea 
                 className="input textarea" 
-                placeholder="e.g. My brand is ContentForge. We help busy solopreneurs with marketing. Tone should be friendly, clear, and actionable. Avoid marketing fluff or buzzwords. Target audience is young digital creators..."
+                placeholder="e.g. My brand is kAI. We help busy solopreneurs with marketing. Tone should be friendly, clear, and actionable. Avoid marketing fluff or buzzwords. Target audience is young digital creators..."
                 value={brandVoice}
                 onChange={(e) => setBrandVoice(e.target.value)}
                 style={{ minHeight: '140px' }}
