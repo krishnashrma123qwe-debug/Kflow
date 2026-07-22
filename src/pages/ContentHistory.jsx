@@ -1,19 +1,24 @@
 import { useState, useEffect } from 'react'
 import Sidebar from '../components/dashboard/Sidebar'
 import { motion, AnimatePresence } from 'framer-motion'
+import ReactMarkdown from 'react-markdown'
+import { fetchUserCloudDrafts } from '../lib/drafts'
+import { useAuth } from '../contexts/AuthContext'
 
 export default function ContentHistory() {
+  const { user } = useAuth()
   const [history, setHistory] = useState([])
   const [copiedId, setCopiedId] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedEntry, setSelectedEntry] = useState(null)
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('cf_content_history')
-      if (saved) setHistory(JSON.parse(saved))
-    } catch (e) { /* ignore */ }
-  }, [])
+    async function loadHistory() {
+      const saved = await fetchUserCloudDrafts(user?.id)
+      setHistory(saved)
+    }
+    loadHistory()
+  }, [user?.id])
 
   const handleCopy = (id, text) => {
     navigator.clipboard.writeText(text)
@@ -147,7 +152,7 @@ export default function ContentHistory() {
                   </div>
 
                   <div className="history-detail__content">
-                    {selectedEntry.content}
+                    <ReactMarkdown>{selectedEntry.content}</ReactMarkdown>
                   </div>
                 </motion.div>
               ) : (

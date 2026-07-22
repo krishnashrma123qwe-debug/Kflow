@@ -4,9 +4,11 @@ import { repurposeContent } from '../lib/ai-engine'
 import { PLATFORMS, TONES } from '../lib/templates'
 import { useAuth } from '../contexts/AuthContext'
 import { motion, AnimatePresence } from 'framer-motion'
+import ReactMarkdown from 'react-markdown'
+import { saveDraftToCloud } from '../lib/drafts'
 
 export default function RepurposePage() {
-  const { profile, useCredits, hasCredits } = useAuth()
+  const { user, profile, useCredits, hasCredits } = useAuth()
   const [originalContent, setOriginalContent] = useState('')
   const [originalPlatform, setOriginalPlatform] = useState('blog')
   const [targetPlatforms, setTargetPlatforms] = useState([])
@@ -85,23 +87,17 @@ export default function RepurposePage() {
       setRepurposedResults(results)
       useCredits(creditCost)
       
-      // Save items to history
-      const savedHistory = JSON.parse(localStorage.getItem('cf_content_history') || '[]')
-      const newHistory = [...savedHistory]
-      
-      Object.entries(results).forEach(([plat, text]) => {
-        newHistory.unshift({
-          id: Date.now() + Math.random(),
+      // Save items to history & Supabase Cloud
+      Object.entries(results).forEach(async ([plat, text]) => {
+        await saveDraftToCloud({
+          userId: user?.id,
           content: text,
           template: `Repurpose (${plat.toUpperCase()})`,
           platform: plat,
           tone: selectedTone,
-          createdAt: new Date().toISOString(),
-          wordCount: text.split(/\s+/).length
+          title: `Repurposed ${plat.toUpperCase()}`
         })
       })
-
-      localStorage.setItem('cf_content_history', JSON.stringify(newHistory.slice(0, 50)))
     } catch (err) {
       setError(err.message || 'Repurposing failed. Please try again.')
     } finally {
@@ -241,7 +237,7 @@ export default function RepurposePage() {
                         </button>
                       </div>
                       <div className="repurpose-result__content">
-                        {text}
+                        <ReactMarkdown>{text}</ReactMarkdown>
                       </div>
                     </div>
                   ))}

@@ -5,6 +5,8 @@ import { generateContent } from '../lib/ai-engine'
 import { TEMPLATES, TEMPLATE_CATEGORIES, TONES, PLATFORMS, getTemplateById, buildPromptFromTemplate } from '../lib/templates'
 import Sidebar from '../components/dashboard/Sidebar'
 import { motion, AnimatePresence } from 'framer-motion'
+import ReactMarkdown from 'react-markdown'
+import { saveDraftToCloud, fetchUserCloudDrafts } from '../lib/drafts'
 
 const LANGUAGES = [
   'English', 'Spanish', 'French', 'German', 'Italian', 'Portuguese',
@@ -12,7 +14,7 @@ const LANGUAGES = [
 ]
 
 export default function ContentGenerator() {
-  const { profile, useCredits, hasCredits } = useAuth()
+  const { user, profile, useCredits, hasCredits } = useAuth()
   const location = useLocation()
   const [selectedTemplate, setSelectedTemplate] = useState(null)
   const [selectedCategory, setSelectedCategory] = useState('social')
@@ -28,13 +30,14 @@ export default function ContentGenerator() {
   const [contentHistory, setContentHistory] = useState([])
   const outputRef = useRef(null)
 
-  // Load history from localStorage
+  // Load history from Supabase Cloud + Local storage
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('cf_content_history')
-      if (saved) setContentHistory(JSON.parse(saved))
-    } catch (e) { /* ignore */ }
-  }, [])
+    async function loadHistory() {
+      const history = await fetchUserCloudDrafts(user?.id)
+      setContentHistory(history)
+    }
+    loadHistory()
+  }, [user?.id])
 
   // Auto-select template from router state (when coming from templates catalog)
   useEffect(() => {
@@ -48,20 +51,18 @@ export default function ContentGenerator() {
     }
   }, [location.state])
 
-  // Save to history
-  const saveToHistory = (content, template, platform) => {
-    const entry = {
-      id: Date.now(),
+  // Save to history & Supabase Cloud
+  const saveToHistory = async (content, template) => {
+    const entry = await saveDraftToCloud({
+      userId: user?.id,
       content,
-      template: template?.name || 'Freeform',
-      platform: template?.platform || 'general',
+      template,
       tone: selectedTone,
-      createdAt: new Date().toISOString(),
-      wordCount: content.split(/\s+/).length
-    }
+      title: template?.name || 'Freeform Generation'
+    })
+    
     const updated = [entry, ...contentHistory].slice(0, 50)
     setContentHistory(updated)
-    localStorage.setItem('cf_content_history', JSON.stringify(updated))
 
     // Update stats
     const stats = JSON.parse(localStorage.getItem('cf_stats') || '{"totalContent":0,"totalWords":0}')
@@ -428,7 +429,7 @@ export default function ContentGenerator() {
               
               {generatedContent ? (
                 <div className="generator__output-text">
-                  {generatedContent}
+                  <ReactMarkdown>{generatedContent}</ReactMarkdown>
                   {isGenerating && <span className="generator__cursor">|</span>}
                 </div>
               ) : !isGenerating ? (
