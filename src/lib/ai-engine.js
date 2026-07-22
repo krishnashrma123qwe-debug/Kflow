@@ -36,7 +36,7 @@ function getModel(contentType) {
  * Build the system prompt based on user settings
  */
 function buildSystemPrompt(options = {}) {
-  const { tone = 'professional', platform = 'general', brandVoice = null } = options
+  const { tone = 'professional', platform = 'general', brandVoice = null, language = 'English' } = options
 
   let systemPrompt = `You are Kflow-ai, an expert content writer and marketing strategist. You create compelling, engaging content that drives results.
 
@@ -80,6 +80,11 @@ RULES:
   // Add brand voice if provided
   if (brandVoice) {
     systemPrompt += `\n\nBRAND VOICE: ${brandVoice}`
+  }
+
+  // Add language instruction
+  if (language && language !== 'English') {
+    systemPrompt += `\n\nLANGUAGE: The entire response must be written in the following language: ${language}. Do not translate names, tech keywords, or code unless appropriate.`
   }
 
   return systemPrompt
@@ -385,13 +390,14 @@ export async function generateContent({
   tone = 'professional',
   platform = 'general',
   brandVoice = null,
+  language = 'English',
   onChunk = () => {},
   onComplete = () => {},
   onError = () => {}
 }) {
   try {
     const provider = getProvider(template)
-    const systemPrompt = buildSystemPrompt({ tone, platform, brandVoice })
+    const systemPrompt = buildSystemPrompt({ tone, platform, brandVoice, language })
 
     let result
 
@@ -424,6 +430,7 @@ export async function repurposeContent({
   targetPlatforms,
   tone = 'professional',
   brandVoice = null,
+  language = 'English',
   onPlatformComplete = () => {}
 }) {
   const results = {}
@@ -442,6 +449,7 @@ Write ONLY the repurposed ${platform} content. No explanations.`
       platform,
       tone,
       brandVoice,
+      language,
       onChunk: (chunk, text) => { fullText = text },
       onComplete: (text) => {
         results[platform] = text

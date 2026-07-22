@@ -25,11 +25,13 @@ export default function RepurposePage() {
     }
   }
 
+  const [isFetchingUrl, setIsFetchingUrl] = useState(false)
+
   const handleRepurpose = async () => {
     setError('')
     
     if (!originalContent.trim()) {
-      setError('Please enter some original content to repurpose.')
+      setError('Please enter some original content or paste a website URL to repurpose.')
       return
     }
 
@@ -47,9 +49,30 @@ export default function RepurposePage() {
     setIsGenerating(true)
     setRepurposedResults({})
 
+    let contentToRepurpose = originalContent
+    const trimmedInput = originalContent.trim()
+    
+    if (trimmedInput.startsWith('http://') || trimmedInput.startsWith('https://')) {
+      setIsFetchingUrl(true)
+      try {
+        const response = await fetch(`https://r.jina.ai/${trimmedInput}`)
+        if (!response.ok) throw new Error('Webpage fetch rejected.')
+        const text = await response.text()
+        if (!text || text.trim().length === 0) throw new Error('No content returned.')
+        contentToRepurpose = text.slice(0, 15000) // Cap length to fit AI context window
+      } catch (err) {
+        setError(`Failed to extract content from URL. Please copy and paste the text manually. (Error: ${err.message})`)
+        setIsFetchingUrl(false)
+        setIsGenerating(false)
+        return
+      } finally {
+        setIsFetchingUrl(false)
+      }
+    }
+
     try {
       const results = await repurposeContent({
-        originalContent,
+        originalContent: contentToRepurpose,
         originalPlatform,
         targetPlatforms,
         tone: selectedTone,
@@ -107,10 +130,10 @@ export default function RepurposePage() {
           {/* Left: Input parameters */}
           <div className="repurpose-page__input-panel">
             <div className="input-group">
-              <label className="input-label">Paste Original Content</label>
+              <label className="input-label">Paste Content or Website URL</label>
               <textarea 
                 className="input textarea"
-                placeholder="Paste your blog article, newsletter, transcript, or long post here..."
+                placeholder="Paste your blog article, transcript... or paste a website URL (e.g., https://example.com/blog-post) to scrape it automatically!"
                 value={originalContent}
                 onChange={(e) => setOriginalContent(e.target.value)}
                 style={{ minHeight: '180px' }}
@@ -173,9 +196,13 @@ export default function RepurposePage() {
             <button 
               className="btn btn--primary btn--lg btn--full"
               onClick={handleRepurpose}
-              disabled={isGenerating || !originalContent.trim() || targetPlatforms.length === 0}
+              disabled={isGenerating || isFetchingUrl || !originalContent.trim() || targetPlatforms.length === 0}
             >
-              {isGenerating ? '⏳ Repurposing...' : `🔄 Repurpose Content (${targetPlatforms.length * 5} credits)`}
+              {isFetchingUrl 
+                ? '🔗 Fetching URL content...' 
+                : isGenerating 
+                  ? '⏳ Repurposing...' 
+                  : `🔄 Repurpose Content (${targetPlatforms.length * 5} credits)`}
             </button>
 
             {error && (

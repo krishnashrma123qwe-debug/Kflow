@@ -6,12 +6,18 @@ import { TEMPLATES, TEMPLATE_CATEGORIES, TONES, PLATFORMS, getTemplateById, buil
 import Sidebar from '../components/dashboard/Sidebar'
 import { motion, AnimatePresence } from 'framer-motion'
 
+const LANGUAGES = [
+  'English', 'Spanish', 'French', 'German', 'Italian', 'Portuguese',
+  'Dutch', 'Russian', 'Chinese', 'Japanese', 'Korean', 'Arabic', 'Hindi'
+]
+
 export default function ContentGenerator() {
   const { profile, useCredits, hasCredits } = useAuth()
   const location = useLocation()
   const [selectedTemplate, setSelectedTemplate] = useState(null)
   const [selectedCategory, setSelectedCategory] = useState('social')
   const [selectedTone, setSelectedTone] = useState('professional')
+  const [selectedLanguage, setSelectedLanguage] = useState('English')
   const [fieldValues, setFieldValues] = useState({})
   const [freeformPrompt, setFreeformPrompt] = useState('')
   const [generatedContent, setGeneratedContent] = useState('')
@@ -97,6 +103,7 @@ export default function ContentGenerator() {
         tone: selectedTone,
         platform: selectedTemplate?.platform || 'general',
         brandVoice: profile.brand_voice,
+        language: selectedLanguage,
         onChunk: (chunk, fullText) => {
           setGeneratedContent(fullText)
           if (outputRef.current) {
@@ -116,6 +123,54 @@ export default function ContentGenerator() {
       })
     } catch (err) {
       setError(err.message || 'Generation failed.')
+      setIsGenerating(false)
+    }
+  }
+
+  const handleRewrite = async (action) => {
+    setError('')
+    const cost = 2
+    if (!hasCredits(cost)) {
+      setError(`You need at least ${cost} credits to use the Co-Writer.`)
+      return
+    }
+
+    let prompt = ''
+    if (action === 'expand') {
+      prompt = `Expand and make the following content more detailed, adding useful context, details and structure while keeping the same tone and format:\n\n${generatedContent}`
+    } else if (action === 'shorten') {
+      prompt = `Condense and shorten the following content. Make it concise, punchy and direct while keeping the key messages:\n\n${generatedContent}`
+    } else if (action === 'rewrite') {
+      prompt = `Rewrite the following content to improve flow and impact while keeping the same meaning and format:\n\n${generatedContent}`
+    }
+
+    setIsGenerating(true)
+    try {
+      await generateContent({
+        prompt,
+        template: 'rewrite',
+        tone: selectedTone,
+        brandVoice: profile.brand_voice,
+        language: selectedLanguage,
+        onChunk: (chunk, fullText) => {
+          setGeneratedContent(fullText)
+          if (outputRef.current) {
+            outputRef.current.scrollTop = outputRef.current.scrollHeight
+          }
+        },
+        onComplete: (fullText) => {
+          setGeneratedContent(fullText)
+          useCredits(cost)
+          saveToHistory(fullText, { name: `Co-Writer: ${action}`, platform: selectedTemplate?.platform || 'general' })
+          setIsGenerating(false)
+        },
+        onError: (err) => {
+          setError(err.message || 'Rewriting failed. Please try again.')
+          setIsGenerating(false)
+        }
+      })
+    } catch (err) {
+      setError(err.message || 'Rewriting failed.')
       setIsGenerating(false)
     }
   }
@@ -259,10 +314,25 @@ export default function ContentGenerator() {
                       </div>
                     </div>
 
+                    {/* Language Selector */}
+                    <div className="input-group" style={{ marginTop: 'var(--space-4)' }}>
+                      <label className="input-label">Output Language</label>
+                      <select 
+                        className="input" 
+                        value={selectedLanguage} 
+                        onChange={(e) => setSelectedLanguage(e.target.value)}
+                      >
+                        {LANGUAGES.map(lang => (
+                          <option key={lang} value={lang}>{lang}</option>
+                        ))}
+                      </select>
+                    </div>
+
                     <button
                       className="btn btn--primary btn--lg btn--full"
                       onClick={handleGenerate}
                       disabled={isGenerating}
+                      style={{ marginTop: 'var(--space-6)' }}
                     >
                       {isGenerating ? '⏳ Generating...' : `✨ Generate (${selectedTemplate.creditCost} credits)`}
                     </button>
@@ -298,10 +368,25 @@ export default function ContentGenerator() {
                   </div>
                 </div>
 
+                {/* Language Selector */}
+                <div className="input-group" style={{ marginTop: 'var(--space-4)' }}>
+                  <label className="input-label">Output Language</label>
+                  <select 
+                    className="input" 
+                    value={selectedLanguage} 
+                    onChange={(e) => setSelectedLanguage(e.target.value)}
+                  >
+                    {LANGUAGES.map(lang => (
+                      <option key={lang} value={lang}>{lang}</option>
+                    ))}
+                  </select>
+                </div>
+
                 <button
                   className="btn btn--primary btn--lg btn--full"
                   onClick={handleGenerate}
                   disabled={isGenerating || !freeformPrompt.trim()}
+                  style={{ marginTop: 'var(--space-6)' }}
                 >
                   {isGenerating ? '⏳ Generating...' : '✨ Generate (5 credits)'}
                 </button>
@@ -356,13 +441,41 @@ export default function ContentGenerator() {
             </div>
 
             {generatedContent && !isGenerating && (
-              <div className="generator__output-meta">
-                <span>{generatedContent.split(/\s+/).length} words</span>
-                <span>•</span>
-                <span>{generatedContent.length} characters</span>
-                <span>•</span>
-                <span>Credits remaining: {profile.credits_remaining}</span>
-              </div>
+              <>
+                <div className="generator__cowriter" style={{
+                  margin: 'var(--space-4) 0',
+                  padding: 'var(--space-4)',
+                  background: 'rgba(255, 255, 255, 0.02)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: 'var(--radius-md)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 'var(--space-2)'
+                }}>
+                  <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', fontWeight: 600 }}>
+                    🤖 AI Co-Writer Actions (Cost: 2 credits)
+                  </span>
+                  <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+                    <button className="btn btn--secondary btn--sm" onClick={() => handleRewrite('expand')} disabled={isGenerating}>
+                      📝 Make Longer (Expand)
+                    </button>
+                    <button className="btn btn--secondary btn--sm" onClick={() => handleRewrite('shorten')} disabled={isGenerating}>
+                      ✂️ Make Shorter
+                    </button>
+                    <button className="btn btn--secondary btn--sm" onClick={() => handleRewrite('rewrite')} disabled={isGenerating}>
+                      🔄 Rewrite (Improve flow)
+                    </button>
+                  </div>
+                </div>
+
+                <div className="generator__output-meta">
+                  <span>{generatedContent.split(/\s+/).length} words</span>
+                  <span>•</span>
+                  <span>{generatedContent.length} characters</span>
+                  <span>•</span>
+                  <span>Credits remaining: {profile.credits_remaining}</span>
+                </div>
+              </>
             )}
           </div>
         </div>
