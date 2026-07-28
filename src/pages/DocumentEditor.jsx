@@ -102,34 +102,36 @@ export default function DocumentEditor() {
   };
 
   const handleExpandSelection = () => {
-    if (!selectedText) return alert('Please select text to expand.');
+    if (!selectedText) return alert('Please select text in the editor to expand.');
     const prompt = `Expand the following text into a longer, more detailed paragraph:\n\n${selectedText}`;
     executeAiAction('Expand Selection', prompt, 3);
   };
 
   const handleShorten = () => {
-    if (!selectedText) return alert('Please select text to shorten.');
+    if (!selectedText) return alert('Please select text in the editor to shorten.');
     const prompt = `Rewrite the following text to be more concise and shorter:\n\n${selectedText}`;
     executeAiAction('Shorten', prompt, 3);
   };
 
   const handleRewrite = () => {
-    if (!selectedText) return alert('Please select text to rewrite.');
+    if (!selectedText) return alert('Please select text in the editor to rewrite.');
     const prompt = `Rewrite the following text in a different way, keeping the original meaning:\n\n${selectedText}`;
     executeAiAction('Rewrite', prompt, 3);
   };
 
   const handleFixGrammar = () => {
+    if (!documentContent.trim()) return alert('Please write some text first to fix grammar.');
     const prompt = `Fix any grammar and spelling errors in the following text. Only return the corrected text without any extra explanation:\n\n${documentContent}`;
     executeAiAction('Fix Grammar', prompt, 3);
   };
 
   const handleGenerateIdeas = () => {
-    const prompt = `Based on the following document content, suggest 3-5 ideas for what to write next:\n\n${documentContent.slice(-1000)}`;
+    const prompt = `Based on the following document content, suggest 3-5 ideas for what to write next:\n\n${documentContent.slice(-1000) || 'General content writing'}`;
     executeAiAction('Generate Ideas', prompt, 3);
   };
 
   const handleSummarize = () => {
+    if (!documentContent.trim()) return alert('Please write some text first to summarize.');
     const prompt = `Create a concise summary of the following document:\n\n${documentContent}`;
     executeAiAction('Summarize', prompt, 3);
   };
@@ -138,15 +140,12 @@ export default function DocumentEditor() {
     if (!aiSuggestion) return;
     
     if (currentAction === 'Fix Grammar' && !selectedText) {
-      // Replace whole document
       setDocumentContent(aiSuggestion);
     } else if (selectedText) {
-      // Replace selection
       const newContent = documentContent.substring(0, selectionStart) + aiSuggestion + documentContent.substring(selectionEnd);
       setDocumentContent(newContent);
       setSelectedText('');
     } else {
-      // Append to the end or cursor position
       const newContent = documentContent.substring(0, selectionStart) + aiSuggestion + documentContent.substring(selectionStart);
       setDocumentContent(newContent);
     }
@@ -154,76 +153,99 @@ export default function DocumentEditor() {
   };
 
   return (
-    <div className="layout">
+    <>
       <Sidebar />
-      <main className="main-content">
-        <header className="top-bar">
-          <input 
-            type="text" 
-            value={documentTitle} 
-            onChange={(e) => setDocumentTitle(e.target.value)}
-            className="title-input"
-            placeholder="Untitled Document"
-          />
-          <div className="top-bar-right">
-            <span className="word-count">{wordCount} words</span>
-            <button className="save-btn" onClick={handleSave}>{saveStatus}</button>
+      <main className="document-editor">
+        {/* Top Header */}
+        <header className="document-editor__top-bar">
+          <div className="document-editor__title-wrap">
+            <span className="document-editor__icon">📄</span>
+            <input 
+              type="text" 
+              value={documentTitle} 
+              onChange={(e) => setDocumentTitle(e.target.value)}
+              className="document-editor__title-input"
+              placeholder="Document Title..."
+            />
+          </div>
+          <div className="document-editor__actions-top">
+            <span className="document-editor__word-count">📊 {wordCount} words</span>
+            <button className="btn btn--primary btn--sm" onClick={handleSave}>{saveStatus}</button>
           </div>
         </header>
 
-        <div className="editor-container">
-          <div className="editor-main">
-            <div className="editor-paper">
-              <div className="editor-paper__header">
-                <span className="editor-paper__hint">✏️ Writing Canvas (Click below to start typing or paste your content)</span>
-              </div>
-              <textarea
-                ref={textareaRef}
-                className="document-textarea"
-                value={documentContent}
-                onChange={(e) => {
-                  setDocumentContent(e.target.value);
-                  setSaveStatus('Unsaved changes');
-                }}
-                onSelect={handleSelection}
-                onMouseUp={handleSelection}
-                onKeyUp={handleSelection}
-                placeholder="Start writing your document here... or paste an outline, draft, or notes. Then use the AI Assistant tools on the right to expand, rewrite, fix grammar, or generate next ideas!"
-              ></textarea>
+        {/* Main Grid: Paper Canvas (Left 1fr) + AI Co-Pilot Panel (Right 300px) */}
+        <div className="document-editor__grid">
+          {/* Writing Paper Canvas */}
+          <div className="document-editor__paper">
+            <div className="document-editor__paper-header">
+              <span className="document-editor__hint">✏️ Writing Canvas — Type, paste, or draft your document below</span>
+              {selectedText && (
+                <span className="document-editor__selected-badge">✨ Text Selected ({selectedText.length} chars)</span>
+              )}
             </div>
+            <textarea
+              ref={textareaRef}
+              className="document-editor__textarea"
+              value={documentContent}
+              onChange={(e) => {
+                setDocumentContent(e.target.value);
+                setSaveStatus('Unsaved changes');
+              }}
+              onSelect={handleSelection}
+              onMouseUp={handleSelection}
+              onKeyUp={handleSelection}
+              placeholder="Start typing your article, blog post, email, or draft here... Or paste existing text to enhance it with AI!
+
+Tip: Highlight any sentence to use Expand, Shorten, or Rewrite on the right panel."
+            ></textarea>
           </div>
 
-          <aside className="ai-panel">
-            <h3 className="panel-title">AI Assistant</h3>
+          {/* Right AI Assistant Panel */}
+          <aside className="document-editor__ai-panel">
+            <h3 className="document-editor__panel-title">🤖 AI Assistant</h3>
             
-            <div className="ai-actions">
-              <button className="action-btn" onClick={handleContinueWriting} disabled={isProcessing}>
-                ✨ Continue Writing <span className="cost">5 cr</span>
+            <div className="document-editor__ai-actions">
+              <button className="document-editor__action-btn" onClick={handleContinueWriting} disabled={isProcessing}>
+                <span>✨ Continue Writing</span>
+                <span className="document-editor__cost">5 cr</span>
               </button>
-              <button className="action-btn" onClick={handleExpandSelection} disabled={isProcessing || !selectedText}>
-                📝 Expand Selection <span className="cost">3 cr</span>
+
+              <button className="document-editor__action-btn" onClick={handleExpandSelection} disabled={isProcessing}>
+                <span>📝 Expand Selection</span>
+                <span className="document-editor__cost">3 cr</span>
               </button>
-              <button className="action-btn" onClick={handleShorten} disabled={isProcessing || !selectedText}>
-                ✂️ Shorten <span className="cost">3 cr</span>
+
+              <button className="document-editor__action-btn" onClick={handleShorten} disabled={isProcessing}>
+                <span>✂️ Shorten Selection</span>
+                <span className="document-editor__cost">3 cr</span>
               </button>
-              <button className="action-btn" onClick={handleRewrite} disabled={isProcessing || !selectedText}>
-                🔄 Rewrite <span className="cost">3 cr</span>
+
+              <button className="document-editor__action-btn" onClick={handleRewrite} disabled={isProcessing}>
+                <span>🔄 Rewrite Selection</span>
+                <span className="document-editor__cost">3 cr</span>
               </button>
-              <button className="action-btn" onClick={handleFixGrammar} disabled={isProcessing || !documentContent}>
-                ✅ Fix Grammar <span className="cost">3 cr</span>
+
+              <button className="document-editor__action-btn" onClick={handleFixGrammar} disabled={isProcessing}>
+                <span>✅ Fix Grammar</span>
+                <span className="document-editor__cost">3 cr</span>
               </button>
-              <button className="action-btn" onClick={handleGenerateIdeas} disabled={isProcessing || !documentContent}>
-                💡 Generate Ideas <span className="cost">3 cr</span>
+
+              <button className="document-editor__action-btn" onClick={handleGenerateIdeas} disabled={isProcessing}>
+                <span>💡 Generate Ideas</span>
+                <span className="document-editor__cost">3 cr</span>
               </button>
-              <button className="action-btn" onClick={handleSummarize} disabled={isProcessing || !documentContent}>
-                📋 Summarize <span className="cost">3 cr</span>
+
+              <button className="document-editor__action-btn" onClick={handleSummarize} disabled={isProcessing}>
+                <span>📋 Summarize</span>
+                <span className="document-editor__cost">3 cr</span>
               </button>
             </div>
 
             {isProcessing && (
-              <div className="processing-indicator">
-                <div className="spinner"></div>
-                <p>AI is processing...</p>
+              <div className="document-editor__processing">
+                <div className="document-editor__spinner"></div>
+                <p>AI is processing your document...</p>
               </div>
             )}
 
@@ -231,16 +253,18 @@ export default function DocumentEditor() {
               <motion.div 
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="suggestion-panel"
+                className="document-editor__suggestion"
               >
-                <div className="suggestion-header">
-                  <h4>AI Suggestion</h4>
-                  <button className="close-btn" onClick={() => setAiSuggestion('')}>×</button>
+                <div className="document-editor__suggestion-header">
+                  <h4>✨ AI Suggestion</h4>
+                  <button className="document-editor__close-btn" onClick={() => setAiSuggestion('')}>×</button>
                 </div>
-                <div className="suggestion-content">
+                <div className="document-editor__suggestion-body">
                   <ReactMarkdown>{aiSuggestion}</ReactMarkdown>
                 </div>
-                <button className="insert-btn" onClick={insertSuggestion}>Insert</button>
+                <button className="btn btn--primary btn--sm btn--full" onClick={insertSuggestion}>
+                  📥 Insert into Document
+                </button>
               </motion.div>
             )}
           </aside>
@@ -248,206 +272,209 @@ export default function DocumentEditor() {
       </main>
 
       <style>{`
-        .layout {
-          display: flex;
-          height: 100vh;
-          background-color: var(--bg-primary, #121212);
+        .document-editor {
+          margin-left: var(--sidebar-width, 260px);
+          min-height: 100vh;
+          background: var(--bg-primary, #0a0c10);
           color: var(--text-primary, #ffffff);
-          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        .main-content {
-          flex: 1;
+          padding: 24px;
           display: flex;
           flex-direction: column;
-          overflow: hidden;
+          box-sizing: border-box;
         }
 
-        .top-bar {
+        .document-editor__top-bar {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          padding: 15px 30px;
-          border-bottom: 1px solid var(--border-color, #2a2a2a);
-          background-color: var(--bg-secondary, #1e1e1e);
+          margin-bottom: 24px;
+          padding-bottom: 16px;
+          border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
         }
 
-        .title-input {
-          background: transparent;
-          border: none;
-          color: var(--text-primary, #fff);
-          font-size: 1.25rem;
-          font-weight: 600;
-          outline: none;
-          width: 50%;
-        }
-
-        .title-input:focus {
-          border-bottom: 1px solid var(--accent-primary, #6366f1);
-        }
-
-        .top-bar-right {
+        .document-editor__title-wrap {
           display: flex;
           align-items: center;
-          gap: 20px;
+          gap: 12px;
+          flex: 1;
         }
 
-        .word-count {
-          color: var(--text-secondary, #a0aec0);
-          font-size: 0.9rem;
+        .document-editor__icon {
+          font-size: 1.5rem;
         }
 
-        .save-btn {
-          background-color: var(--accent-primary, #6366f1);
-          color: white;
+        .document-editor__title-input {
+          background: transparent;
           border: none;
-          padding: 8px 16px;
-          border-radius: 6px;
-          cursor: pointer;
+          color: #ffffff;
+          font-size: 1.4rem;
+          font-weight: 700;
+          outline: none;
+          width: 60%;
+          font-family: inherit;
+        }
+
+        .document-editor__title-input:focus {
+          border-bottom: 2px solid var(--accent-primary, #10b981);
+        }
+
+        .document-editor__actions-top {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+        }
+
+        .document-editor__word-count {
+          color: var(--text-muted, rgba(255, 255, 255, 0.6));
+          font-size: 0.9rem;
           font-weight: 500;
-          transition: background-color 0.2s;
         }
 
-        .save-btn:hover {
-          background-color: var(--accent-hover, #4f46e5);
-        }
-
-        .editor-container {
-          display: flex;
+        .document-editor__grid {
+          display: grid;
+          grid-template-columns: 1fr 300px;
+          gap: 24px;
           flex: 1;
-          overflow: hidden;
+          align-items: start;
         }
 
-        .editor-main {
-          flex: 1;
-          padding: 24px;
-          overflow-y: auto;
-          display: flex;
-          flex-direction: column;
-        }
-
-        .editor-paper {
-          flex: 1;
-          background: rgba(15, 23, 42, 0.75);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          border-radius: 12px;
+        .document-editor__paper {
+          background: rgba(15, 23, 42, 0.6);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 16px;
           padding: 24px;
           display: flex;
           flex-direction: column;
-          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+          min-height: 650px;
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+          backdrop-filter: blur(12px);
           transition: border-color 0.2s ease;
         }
 
-        .editor-paper:focus-within {
+        .document-editor__paper:focus-within {
           border-color: var(--accent-primary, #10b981);
         }
 
-        .editor-paper__header {
+        .document-editor__paper-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
           padding-bottom: 12px;
           margin-bottom: 16px;
           border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
 
-        .editor-paper__hint {
+        .document-editor__hint {
           font-size: 0.85rem;
           color: rgba(255, 255, 255, 0.5);
           font-weight: 500;
         }
 
-        .document-textarea {
+        .document-editor__selected-badge {
+          font-size: 0.8rem;
+          background: rgba(16, 185, 129, 0.15);
+          color: #10b981;
+          padding: 2px 8px;
+          border-radius: 12px;
+          font-weight: 600;
+          border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .document-editor__textarea {
           width: 100%;
           flex: 1;
           min-height: 550px;
           background: transparent;
           border: none;
           color: #ffffff;
-          font-size: 1.05rem;
-          line-height: 1.7;
+          font-size: 1.1rem;
+          line-height: 1.75;
           resize: none;
           outline: none;
           font-family: inherit;
         }
 
-        .document-textarea::placeholder {
-          color: rgba(255, 255, 255, 0.4);
+        .document-editor__textarea::placeholder {
+          color: rgba(255, 255, 255, 0.35);
           font-style: italic;
         }
 
-        .ai-panel {
-          width: 280px;
-          background-color: rgba(30, 30, 30, 0.7);
-          backdrop-filter: blur(10px);
-          border-left: 1px solid var(--border-color, #2a2a2a);
+        .document-editor__ai-panel {
+          background: rgba(15, 23, 42, 0.6);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 16px;
           padding: 20px;
           display: flex;
           flex-direction: column;
-          overflow-y: auto;
+          backdrop-filter: blur(12px);
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
         }
 
-        .panel-title {
-          font-size: 1rem;
-          font-weight: 600;
-          margin-bottom: 20px;
-          color: var(--text-primary, #fff);
+        .document-editor__panel-title {
+          font-size: 1.1rem;
+          font-weight: 700;
+          margin-bottom: 16px;
+          color: #ffffff;
         }
 
-        .ai-actions {
+        .document-editor__ai-actions {
           display: flex;
           flex-direction: column;
           gap: 10px;
-          margin-bottom: 20px;
         }
 
-        .action-btn {
+        .document-editor__action-btn {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          background-color: var(--bg-primary, #2a2a2a);
-          color: var(--text-primary, #fff);
-          border: 1px solid var(--border-color, #3a3a3a);
-          padding: 10px 12px;
-          border-radius: 6px;
+          background: rgba(255, 255, 255, 0.04);
+          color: #ffffff;
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          padding: 12px 14px;
+          border-radius: 10px;
           cursor: pointer;
           font-size: 0.9rem;
-          transition: all 0.2s;
+          font-weight: 500;
+          transition: all 0.2s ease;
           text-align: left;
         }
 
-        .action-btn:hover:not(:disabled) {
-          background-color: var(--bg-hover, #3a3a3a);
-          border-color: var(--accent-primary, #6366f1);
+        .document-editor__action-btn:hover:not(:disabled) {
+          background: rgba(16, 185, 129, 0.12);
+          border-color: #10b981;
+          color: #10b981;
+          transform: translateY(-1px);
         }
 
-        .action-btn:disabled {
+        .document-editor__action-btn:disabled {
           opacity: 0.5;
           cursor: not-allowed;
         }
 
-        .cost {
+        .document-editor__cost {
           font-size: 0.75rem;
-          background: var(--bg-secondary, #1e1e1e);
-          padding: 2px 6px;
-          border-radius: 10px;
-          color: var(--text-secondary, #a0aec0);
+          background: rgba(255, 255, 255, 0.08);
+          padding: 2px 8px;
+          border-radius: 12px;
+          color: rgba(255, 255, 255, 0.6);
         }
 
-        .processing-indicator {
+        .document-editor__processing {
           display: flex;
           flex-direction: column;
           align-items: center;
-          justify-content: center;
           padding: 20px 0;
-          color: var(--text-secondary, #a0aec0);
+          color: rgba(255, 255, 255, 0.7);
           font-size: 0.9rem;
         }
 
-        .spinner {
+        .document-editor__spinner {
           width: 24px;
           height: 24px;
-          border: 3px solid rgba(255,255,255,0.1);
+          border: 3px solid rgba(255, 255, 255, 0.1);
           border-radius: 50%;
-          border-top-color: var(--accent-primary, #6366f1);
-          animation: spin 1s ease-in-out infinite;
+          border-top-color: #10b981;
+          animation: spin 1s linear infinite;
           margin-bottom: 10px;
         }
 
@@ -455,65 +482,62 @@ export default function DocumentEditor() {
           to { transform: rotate(360deg); }
         }
 
-        .suggestion-panel {
-          background-color: var(--bg-primary, #121212);
-          border: 1px solid var(--accent-primary, #6366f1);
-          border-radius: 8px;
-          padding: 15px;
-          margin-top: 10px;
+        .document-editor__suggestion {
+          background: rgba(16, 185, 129, 0.06);
+          border: 1px solid #10b981;
+          border-radius: 12px;
+          padding: 16px;
+          margin-top: 16px;
           display: flex;
           flex-direction: column;
+          gap: 12px;
         }
 
-        .suggestion-header {
+        .document-editor__suggestion-header {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          margin-bottom: 10px;
         }
 
-        .suggestion-header h4 {
+        .document-editor__suggestion-header h4 {
           margin: 0;
-          font-size: 0.9rem;
-          color: var(--accent-primary, #6366f1);
+          font-size: 0.95rem;
+          color: #10b981;
         }
 
-        .close-btn {
+        .document-editor__close-btn {
           background: none;
           border: none;
-          color: var(--text-secondary, #a0aec0);
-          font-size: 1.2rem;
+          color: rgba(255, 255, 255, 0.6);
+          font-size: 1.3rem;
           cursor: pointer;
         }
 
-        .suggestion-content {
-          font-size: 0.9rem;
-          color: var(--text-primary, #e2e8f0);
-          margin-bottom: 15px;
-          max-height: 300px;
+        .document-editor__suggestion-body {
+          font-size: 0.95rem;
+          line-height: 1.6;
+          color: rgba(255, 255, 255, 0.9);
+          max-height: 250px;
           overflow-y: auto;
-          line-height: 1.5;
-        }
-        
-        .suggestion-content p {
-          margin-bottom: 10px;
         }
 
-        .insert-btn {
-          background-color: var(--accent-primary, #6366f1);
-          color: white;
-          border: none;
-          padding: 8px;
-          border-radius: 4px;
-          cursor: pointer;
-          font-weight: 500;
-          width: 100%;
+        @media (max-width: 1024px) {
+          .document-editor__grid {
+            grid-template-columns: 1fr;
+          }
         }
 
-        .insert-btn:hover {
-          background-color: var(--accent-hover, #4f46e5);
+        @media (max-width: 768px) {
+          .document-editor {
+            margin-left: 0;
+            padding: 16px;
+          }
+          .document-editor__title-input {
+            width: 100%;
+            font-size: 1.2rem;
+          }
         }
       `}</style>
-    </div>
+    </>
   );
 }
