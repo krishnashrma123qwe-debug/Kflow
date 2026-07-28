@@ -173,19 +173,24 @@ export default function DocumentEditor() {
 
         <div className="editor-container">
           <div className="editor-main">
-            <textarea
-              ref={textareaRef}
-              className="document-textarea"
-              value={documentContent}
-              onChange={(e) => {
-                setDocumentContent(e.target.value);
-                setSaveStatus('Unsaved changes');
-              }}
-              onSelect={handleSelection}
-              onMouseUp={handleSelection}
-              onKeyUp={handleSelection}
-              placeholder="Start writing your document here... Use the AI tools on the right to assist you."
-            ></textarea>
+            <div className="editor-paper">
+              <div className="editor-paper__header">
+                <span className="editor-paper__hint">✏️ Writing Canvas (Click below to start typing or paste your content)</span>
+              </div>
+              <textarea
+                ref={textareaRef}
+                className="document-textarea"
+                value={documentContent}
+                onChange={(e) => {
+                  setDocumentContent(e.target.value);
+                  setSaveStatus('Unsaved changes');
+                }}
+                onSelect={handleSelection}
+                onMouseUp={handleSelection}
+                onKeyUp={handleSelection}
+                placeholder="Start writing your document here... or paste an outline, draft, or notes. Then use the AI Assistant tools on the right to expand, rewrite, fix grammar, or generate next ideas!"
+              ></textarea>
+            </div>
           </div>
 
           <aside className="ai-panel">
@@ -315,26 +320,57 @@ export default function DocumentEditor() {
 
         .editor-main {
           flex: 1;
-          padding: 30px;
+          padding: 24px;
           overflow-y: auto;
+          display: flex;
+          flex-direction: column;
+        }
+
+        .editor-paper {
+          flex: 1;
+          background: rgba(15, 23, 42, 0.75);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 12px;
+          padding: 24px;
+          display: flex;
+          flex-direction: column;
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+          transition: border-color 0.2s ease;
+        }
+
+        .editor-paper:focus-within {
+          border-color: var(--accent-primary, #10b981);
+        }
+
+        .editor-paper__header {
+          padding-bottom: 12px;
+          margin-bottom: 16px;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .editor-paper__hint {
+          font-size: 0.85rem;
+          color: rgba(255, 255, 255, 0.5);
+          font-weight: 500;
         }
 
         .document-textarea {
           width: 100%;
-          min-height: 600px;
-          height: 100%;
+          flex: 1;
+          min-height: 550px;
           background: transparent;
           border: none;
-          color: var(--text-primary, #fff);
-          font-size: 1.1rem;
-          line-height: 1.6;
+          color: #ffffff;
+          font-size: 1.05rem;
+          line-height: 1.7;
           resize: none;
           outline: none;
           font-family: inherit;
         }
 
         .document-textarea::placeholder {
-          color: var(--text-secondary, #6b7280);
+          color: rgba(255, 255, 255, 0.4);
+          font-style: italic;
         }
 
         .ai-panel {
