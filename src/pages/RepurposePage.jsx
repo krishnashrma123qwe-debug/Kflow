@@ -116,6 +116,15 @@ export default function RepurposePage() {
     setTimeout(() => setCopiedPlatform(null), 2000)
   }
 
+  const handleSelectAllPlatforms = () => {
+    const available = PLATFORMS.filter(p => p.id !== originalPlatform).map(p => p.id)
+    if (targetPlatforms.length === available.length) {
+      setTargetPlatforms([])
+    } else {
+      setTargetPlatforms(available)
+    }
+  }
+
   return (
     <>
       <Sidebar />
@@ -123,7 +132,7 @@ export default function RepurposePage() {
         <header className="repurpose-page__header">
           <div>
             <h1 className="repurpose-page__title">🔄 Content Repurposer</h1>
-            <p className="repurpose-page__subtitle">Turn one piece of content into multi-platform marketing magic instantly</p>
+            <p className="repurpose-page__subtitle">Turn one YouTube video, article, or text into multi-platform social media posts in 1-click</p>
           </div>
         </header>
 
@@ -131,10 +140,10 @@ export default function RepurposePage() {
           {/* Left: Input parameters */}
           <div className="repurpose-page__input-panel">
             <div className="input-group">
-              <label className="input-label">Paste Content or Website URL</label>
+              <label className="input-label">Paste Text, Article URL, or ▶️ YouTube Video URL</label>
               <textarea 
                 className="input textarea"
-                placeholder="Paste your blog article, transcript... or paste a website URL (e.g., https://example.com/blog-post) to scrape it automatically!"
+                placeholder="Paste your blog article, transcript, or YouTube URL (e.g. https://www.youtube.com/watch?v=... or https://example.com/blog-post) to auto-extract and repurpose!"
                 value={originalContent}
                 onChange={(e) => setOriginalContent(e.target.value)}
                 style={{ minHeight: '180px' }}
@@ -143,16 +152,16 @@ export default function RepurposePage() {
 
             <div className="grid grid-2 gap-4">
               <div className="input-group">
-                <label className="input-label">Original Platform</label>
+                <label className="input-label">Original Content Source</label>
                 <select 
                   className="input select"
                   value={originalPlatform}
                   onChange={(e) => setOriginalPlatform(e.target.value)}
                 >
-                  <option value="blog">📝 Blog / Article</option>
+                  <option value="youtube">▶️ YouTube Video / Transcript</option>
+                  <option value="blog">📝 Blog / Article URL</option>
                   <option value="newsletter">📧 Email Newsletter</option>
                   <option value="linkedin">💼 LinkedIn Post</option>
-                  <option value="youtube">▶️ YouTube Video / Audio</option>
                   <option value="general">🌐 Other Text</option>
                 </select>
               </div>
@@ -175,7 +184,17 @@ export default function RepurposePage() {
 
             {/* Target Platforms Picker */}
             <div className="input-group">
-              <label className="input-label">Target Platforms (5 credits per platform)</label>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-2)' }}>
+                <label className="input-label" style={{ margin: 0 }}>Target Platforms (5 credits each)</label>
+                <button 
+                  type="button"
+                  className="btn btn--ghost btn--sm" 
+                  onClick={handleSelectAllPlatforms}
+                  style={{ fontSize: 'var(--text-xs)', padding: '2px 8px' }}
+                >
+                  {targetPlatforms.length === PLATFORMS.filter(p => p.id !== originalPlatform).length ? '✕ Clear All' : '⚡ Select All'}
+                </button>
+              </div>
               <div className="repurpose-page__platforms">
                 {PLATFORMS.filter(p => p.id !== originalPlatform).map(plat => {
                   const isSelected = targetPlatforms.includes(plat.id)

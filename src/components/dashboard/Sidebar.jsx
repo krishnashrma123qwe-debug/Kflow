@@ -30,6 +30,7 @@ function Sidebar() {
   const navItems = [
     { emoji: '📊', label: 'Dashboard', path: '/dashboard' },
     { emoji: '✍️', label: 'Create Content', path: '/create' },
+    { emoji: '📄', label: 'AI Document Editor', path: '/editor' },
     { emoji: '📁', label: 'Templates', path: '/templates' },
     { emoji: '📋', label: 'History', path: '/history' },
     { emoji: '📅', label: 'Calendar', path: '/calendar' },

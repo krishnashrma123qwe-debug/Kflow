@@ -12,6 +12,7 @@ const TemplatesPage = lazy(() => import('./pages/TemplatesPage'))
 const ContentHistory = lazy(() => import('./pages/ContentHistory'))
 const CalendarPage = lazy(() => import('./pages/CalendarPage'))
 const RepurposePage = lazy(() => import('./pages/RepurposePage'))
+const DocumentEditor = lazy(() => import('./pages/DocumentEditor'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const PricingPage = lazy(() => import('./pages/PricingPage'))
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
@@ -128,6 +129,11 @@ function AppRoutes() {
         <Route path="/create" element={
           <ProtectedRoute>
             <DashboardLayout><ContentGenerator /></DashboardLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/editor" element={
+          <ProtectedRoute>
+            <DashboardLayout><DocumentEditor /></DashboardLayout>
           </ProtectedRoute>
         } />
         <Route path="/templates" element={

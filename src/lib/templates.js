@@ -1,6 +1,6 @@
 /**
  * Kflow-ai — Template Library
- * 50+ pre-built content templates organized by category
+ * 70+ pre-built content templates organized by category
  */
 
 export const TEMPLATE_CATEGORIES = [
@@ -11,7 +11,8 @@ export const TEMPLATE_CATEGORIES = [
   { id: 'business', name: 'Business', icon: '💼', color: '#10b981' },
   { id: 'ecommerce', name: 'E-Commerce', icon: '🛒', color: '#ef4444' },
   { id: 'video', name: 'Video & Audio', icon: '🎬', color: '#ec4899' },
-  { id: 'seo', name: 'SEO Tools', icon: '🔍', color: '#8b5cf6' }
+  { id: 'seo', name: 'SEO Tools', icon: '🔍', color: '#8b5cf6' },
+  { id: 'marketing', name: 'Marketing Frameworks', icon: '🎯', color: '#f97316' }
 ]
 
 export const TEMPLATES = [
@@ -471,6 +472,238 @@ export const TEMPLATES = [
       { id: 'audience', label: 'Target audience', type: 'text', placeholder: 'e.g., Beginners who want to start their first podcast' }
     ],
     promptTemplate: 'Create a detailed SEO content brief for the keyword: "{keyword}". Target audience: {audience}. Include: Target word count, suggested title options (3), H2/H3 heading structure, key points to cover, internal linking suggestions, competitor angle analysis, and unique angles to differentiate.'
+  },
+  {
+    id: 'product-description',
+    name: 'Product Description',
+    category: 'ecommerce',
+    platform: 'general',
+    description: 'Write a compelling product description',
+    creditCost: 5,
+    fields: [
+      { id: 'productName', label: 'Product Name', type: 'text', placeholder: '' },
+      { id: 'features', label: 'Features', type: 'text', placeholder: 'key features/specs' },
+      { id: 'audience', label: 'Audience', type: 'text', placeholder: '' }
+    ],
+    promptTemplate: 'Write a compelling product description for {productName}. Key features: {features}. Target audience: {audience}. Include: attention-grabbing opener, 3-4 benefit-driven paragraphs, feature highlights with bullet points, and a persuasive closing CTA.'
+  },
+  {
+    id: 'product-features',
+    name: 'Feature-Benefit Converter',
+    category: 'ecommerce',
+    platform: 'general',
+    description: 'Convert product features into compelling customer benefits',
+    creditCost: 3,
+    fields: [
+      { id: 'productName', label: 'Product Name', type: 'text', placeholder: '' },
+      { id: 'features', label: 'Features', type: 'textarea', placeholder: 'List features one per line' }
+    ],
+    promptTemplate: 'Convert these product features into compelling customer benefits for {productName}. Features: {features}. For each feature, write: Feature → Benefit → Emotional outcome. Format as a clean table.'
+  },
+  {
+    id: 'amazon-listing',
+    name: 'Amazon Product Listing',
+    category: 'ecommerce',
+    platform: 'general',
+    description: 'Optimized Amazon product listing',
+    creditCost: 8,
+    fields: [
+      { id: 'productName', label: 'Product Name', type: 'text', placeholder: '' },
+      { id: 'category', label: 'Category', type: 'text', placeholder: '' },
+      { id: 'features', label: 'Features', type: 'textarea', placeholder: '' }
+    ],
+    promptTemplate: 'Write an optimized Amazon product listing for {productName} in the {category} category. Features: {features}. Include: SEO-optimized title (200 chars max), 5 bullet points (each starting with CAPS keyword), product description (HTML formatted), and 5 backend search terms.'
+  },
+  {
+    id: 'shopify-description',
+    name: 'Shopify Product Page',
+    category: 'ecommerce',
+    platform: 'general',
+    description: 'Shopify product page description',
+    creditCost: 5,
+    fields: [
+      { id: 'productName', label: 'Product Name', type: 'text', placeholder: '' },
+      { id: 'price', label: 'Price', type: 'text', placeholder: '' },
+      { id: 'features', label: 'Features', type: 'textarea', placeholder: '' }
+    ],
+    promptTemplate: 'Write a Shopify product page description for {productName} (Price: {price}). Features: {features}. Include: catchy headline, story-driven description, bullet point features, social proof placeholder, FAQ section (3 questions), and a strong buy-now CTA.'
+  },
+  {
+    id: 'product-review-response',
+    name: 'Product Review Response',
+    category: 'ecommerce',
+    platform: 'general',
+    description: 'Professional response to customer review',
+    creditCost: 3,
+    fields: [
+      { id: 'review', label: 'Review', type: 'textarea', placeholder: 'Paste the customer review' },
+      { id: 'sentiment', label: 'Sentiment', type: 'select', options: ['Positive', 'Negative', 'Neutral'] }
+    ],
+    promptTemplate: 'Write a professional response to this {sentiment} customer review: "{review}". Be empathetic, address specific points, maintain brand professionalism, and turn negatives into positives. Keep it concise (2-3 sentences).'
+  },
+  {
+    id: 'google-ads',
+    name: 'Google Ads Copy',
+    category: 'ads',
+    platform: 'general',
+    description: 'Google Ads variations',
+    creditCost: 5,
+    fields: [
+      { id: 'product', label: 'Product', type: 'text', placeholder: '' },
+      { id: 'keyword', label: 'Keyword', type: 'text', placeholder: '' },
+      { id: 'usp', label: 'USP', type: 'text', placeholder: 'Unique selling point' }
+    ],
+    promptTemplate: 'Write 3 Google Ads variations for {product}. Target keyword: {keyword}. USP: {usp}. For each ad, provide: Headline 1 (30 chars), Headline 2 (30 chars), Headline 3 (30 chars), Description 1 (90 chars), Description 2 (90 chars). Include the keyword naturally.'
+  },
+  {
+    id: 'facebook-ads',
+    name: 'Facebook/Instagram Ad',
+    category: 'ads',
+    platform: 'facebook',
+    description: 'Facebook/Instagram ad variations',
+    creditCost: 5,
+    fields: [
+      { id: 'product', label: 'Product', type: 'text', placeholder: '' },
+      { id: 'audience', label: 'Audience', type: 'text', placeholder: '' },
+      { id: 'objective', label: 'Objective', type: 'select', options: ['Awareness', 'Traffic', 'Conversions', 'Lead Gen'] }
+    ],
+    promptTemplate: 'Write 3 Facebook/Instagram ad variations for {product}. Target audience: {audience}. Objective: {objective}. For each, provide: Primary text (125 chars for feed), Headline (40 chars), Description (30 chars), and CTA button suggestion. Use emotional triggers and urgency.'
+  },
+  {
+    id: 'linkedin-ads',
+    name: 'LinkedIn Sponsored Ad',
+    category: 'ads',
+    platform: 'linkedin',
+    description: 'LinkedIn Sponsored Content ad',
+    creditCost: 5,
+    fields: [
+      { id: 'product', label: 'Product', type: 'text', placeholder: '' },
+      { id: 'audience', label: 'Audience', type: 'text', placeholder: 'Job titles/industries' },
+      { id: 'goal', label: 'Goal', type: 'select', options: ['Brand Awareness', 'Lead Generation', 'Website Visits', 'Engagement'] }
+    ],
+    promptTemplate: 'Write 3 LinkedIn Sponsored Content ad variations for {product}. Target: {audience}. Goal: {goal}. For each: Intro text (150 chars), Headline (70 chars max), Description. Use B2B language, data points, and professional tone. Include clear CTAs.'
+  },
+  {
+    id: 'ad-headline-generator',
+    name: 'Ad Headline Generator',
+    category: 'ads',
+    platform: 'general',
+    description: 'Generate ad headlines based on benefits',
+    creditCost: 3,
+    fields: [
+      { id: 'product', label: 'Product', type: 'text', placeholder: '' },
+      { id: 'benefit', label: 'Benefit', type: 'text', placeholder: '' },
+      { id: 'emotion', label: 'Emotion', type: 'select', options: ['Curiosity', 'Fear of Missing Out', 'Excitement', 'Trust', 'Urgency'] }
+    ],
+    promptTemplate: 'Generate 15 ad headlines for {product} focusing on benefit: {benefit}. Use {emotion} as the primary emotional trigger. Mix styles: question headlines, how-to, numbered lists, bold claims, and social proof. Each under 60 characters.'
+  },
+  {
+    id: 'meta-title-generator',
+    name: 'Meta Title Generator',
+    category: 'seo',
+    platform: 'blog',
+    description: 'SEO-optimized meta titles',
+    creditCost: 2,
+    fields: [
+      { id: 'page', label: 'Page', type: 'text', placeholder: 'Page topic or content' },
+      { id: 'keyword', label: 'Keyword', type: 'text', placeholder: '' }
+    ],
+    promptTemplate: 'Generate 5 SEO-optimized meta titles for a page about: {page}. Primary keyword: {keyword}. Each must be 50-60 characters, include the keyword near the beginning, and be compelling enough to maximize click-through rate. Include a mix of styles (how-to, listicle, question, power words).'
+  },
+  {
+    id: 'faq-generator',
+    name: 'FAQ Section Generator',
+    category: 'seo',
+    platform: 'blog',
+    description: 'Comprehensive FAQ section',
+    creditCost: 5,
+    fields: [
+      { id: 'topic', label: 'Topic', type: 'text', placeholder: '' },
+      { id: 'audience', label: 'Audience', type: 'text', placeholder: '' }
+    ],
+    promptTemplate: 'Generate a comprehensive FAQ section about {topic} for {audience}. Include 8-10 questions and detailed answers. Structure questions from basic to advanced. Format each as: Q: [question] A: [detailed answer]. Include schema-ready formatting. Focus on questions people actually search for.'
+  },
+  {
+    id: 'website-microcopy',
+    name: 'Website Microcopy',
+    category: 'seo',
+    platform: 'blog',
+    description: 'Microcopy for website pages',
+    creditCost: 3,
+    fields: [
+      { id: 'page_type', label: 'Page Type', type: 'select', options: ['Landing Page', 'Pricing Page', 'About Page', 'Contact Page', '404 Page', 'Signup Flow'] },
+      { id: 'brand', label: 'Brand', type: 'text', placeholder: '' }
+    ],
+    promptTemplate: 'Write all microcopy needed for a {page_type} for {brand}. Include: headlines, subheadlines, button text (CTAs), form labels, placeholder text, success messages, error messages, empty states, and tooltips. Make it on-brand, clear, and conversion-focused.'
+  },
+  {
+    id: 'aida-framework',
+    name: 'AIDA Framework',
+    category: 'marketing',
+    platform: 'general',
+    description: 'Copy using the AIDA framework',
+    creditCost: 5,
+    fields: [
+      { id: 'product', label: 'Product', type: 'text', placeholder: '' },
+      { id: 'audience', label: 'Audience', type: 'text', placeholder: '' },
+      { id: 'goal', label: 'Goal', type: 'select', options: ['Sales Page', 'Landing Page', 'Email', 'Ad Copy'] }
+    ],
+    promptTemplate: 'Write copy for {product} using the AIDA framework for a {goal}. Target: {audience}. Structure it clearly with labeled sections: **Attention** - A powerful hook or headline that stops the reader. **Interest** - Build curiosity with compelling facts, stories, or pain points. **Desire** - Make them want it by showing benefits and social proof. **Action** - A clear, urgent call-to-action. Make each section substantial and persuasive.'
+  },
+  {
+    id: 'pas-framework',
+    name: 'PAS Framework',
+    category: 'marketing',
+    platform: 'general',
+    description: 'Copy using the PAS framework',
+    creditCost: 5,
+    fields: [
+      { id: 'product', label: 'Product', type: 'text', placeholder: '' },
+      { id: 'pain_point', label: 'Pain Point', type: 'text', placeholder: '' },
+      { id: 'audience', label: 'Audience', type: 'text', placeholder: '' }
+    ],
+    promptTemplate: 'Write copy for {product} using the PAS (Problem-Agitate-Solve) framework. Target audience: {audience}. Main pain point: {pain_point}. **Problem** - Clearly describe the pain point the audience faces. **Agitate** - Dig deeper into the consequences of not solving it. Make it emotional. **Solve** - Present {product} as the solution. Show specific benefits and include a CTA.'
+  },
+  {
+    id: 'bab-framework',
+    name: 'BAB Framework',
+    category: 'marketing',
+    platform: 'general',
+    description: 'Copy using the BAB framework',
+    creditCost: 5,
+    fields: [
+      { id: 'product', label: 'Product', type: 'text', placeholder: '' },
+      { id: 'audience', label: 'Audience', type: 'text', placeholder: '' },
+      { id: 'transformation', label: 'Transformation', type: 'text', placeholder: 'What transformation does your product deliver?' }
+    ],
+    promptTemplate: 'Write copy for {product} using the BAB (Before-After-Bridge) framework. Audience: {audience}. Transformation: {transformation}. **Before** - Paint a vivid picture of life WITHOUT the product (the struggle). **After** - Paint an exciting picture of life WITH the product (the dream state). **Bridge** - Show how {product} is the bridge between the two. Include specific features, proof points, and a compelling CTA.'
+  },
+  {
+    id: 'feature-to-benefit',
+    name: 'Feature → Benefit Converter',
+    category: 'marketing',
+    platform: 'general',
+    description: 'Convert features into customer-focused benefits',
+    creditCost: 3,
+    fields: [
+      { id: 'product', label: 'Product', type: 'text', placeholder: '' },
+      { id: 'features', label: 'Features', type: 'textarea', placeholder: 'List features, one per line' }
+    ],
+    promptTemplate: 'Convert these product features into customer-focused benefits for {product}. Features: {features}. For each feature, provide: 1) The raw feature, 2) The "So what?" benefit, 3) An emotional benefit (how it makes them FEEL), 4) A one-line marketing copy version. Format as a clean, scannable table.'
+  },
+  {
+    id: 'value-proposition',
+    name: 'Value Proposition Generator',
+    category: 'marketing',
+    platform: 'general',
+    description: 'Generate unique value propositions',
+    creditCost: 5,
+    fields: [
+      { id: 'product', label: 'Product', type: 'text', placeholder: '' },
+      { id: 'audience', label: 'Audience', type: 'text', placeholder: '' },
+      { id: 'competitors', label: 'Competitors', type: 'text', placeholder: 'Main competitors' }
+    ],
+    promptTemplate: 'Generate 5 unique value propositions for {product}. Target audience: {audience}. Competitors: {competitors}. Each value prop should follow the format: For [target customer] who [statement of need], [product] is a [product category] that [key benefit]. Unlike [competitors], we [key differentiator]. Also provide a one-liner tagline version of each.'
   }
 ]
 
