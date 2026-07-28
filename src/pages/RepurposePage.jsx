@@ -60,6 +60,13 @@ export default function RepurposePage() {
         if (!response.ok) throw new Error('Webpage fetch rejected.')
         const text = await response.text()
         if (!text || text.trim().length === 0) throw new Error('No content returned.')
+        
+        // Detect anti-bot / CAPTCHA pages
+        const textLower = text.toLowerCase()
+        if (textLower.includes('captcha') || textLower.includes('just a moment') || textLower.includes('attention required') || textLower.includes('enable cookies')) {
+          throw new Error('This URL is protected by anti-bot verification. Please copy and paste the transcript or article text manually.')
+        }
+
         contentToRepurpose = text.slice(0, 15000) // Cap length to fit AI context window
       } catch (err) {
         setError(`Failed to extract content from URL. Please copy and paste the text manually. (Error: ${err.message})`)
