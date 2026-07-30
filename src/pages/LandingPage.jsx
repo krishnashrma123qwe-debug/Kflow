@@ -409,6 +409,79 @@ export default function LandingPage() {
           >
             ✦ ★★★★★ Rating · 100% Free to Get Started
           </motion.p>
+
+          {/* 3D Glassmorphism Hero Showcase Graphic with Dynamic Floating Motion & Live AI Ticker */}
+          <motion.div 
+            className="lp-hero__showcase"
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.8 }}
+          >
+            {/* Dynamic Glowing Aura Background */}
+            <div className="lp-hero__showcase-aura"></div>
+
+            <motion.div 
+              className="lp-hero__showcase-frame"
+              animate={{ y: [0, -10, 0] }}
+              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+              whileHover={{ scale: 1.02, rotateX: 2, rotateY: -2 }}
+            >
+              <div className="lp-hero__showcase-topbar">
+                <span className="lp-hero__dot red"></span>
+                <span className="lp-hero__dot yellow"></span>
+                <span className="lp-hero__dot green"></span>
+                <span className="lp-hero__showcase-url">kflow-ai-app.vercel.app/create</span>
+                <span className="lp-hero__live-indicator">
+                  <span className="lp-hero__pulse-dot"></span> LIVE ENGINE
+                </span>
+              </div>
+
+              <div className="lp-hero__showcase-img-wrap">
+                <img 
+                  src="/hero_ai_animation.jpg" 
+                  alt="Kflow-ai 3D Glassmorphism AI Content Engine" 
+                  className="lp-hero__showcase-img"
+                />
+                <div className="lp-hero__shimmer-overlay"></div>
+              </div>
+
+              {/* Dynamic Animated Typing Status Ticker Bar */}
+              <div className="lp-hero__ticker-bar">
+                <span className="ticker-icon">⚡</span>
+                <span className="ticker-text">
+                  <strong>AI Output Stream:</strong> Generating Twitter Thread, LinkedIn Post & Instagram Reel from YouTube Video...
+                </span>
+              </div>
+
+              {/* Animated Floating Badges */}
+              <motion.div 
+                className="lp-hero__badge-floating lp-hero__badge-floating--1"
+                animate={{ y: [0, -10, 0], scale: [1, 1.03, 1] }}
+                transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <span className="badge-icon">▶️</span>
+                <span>1 YouTube Video → 40 Social Posts</span>
+              </motion.div>
+
+              <motion.div 
+                className="lp-hero__badge-floating lp-hero__badge-floating--2"
+                animate={{ y: [0, 10, 0], scale: [1, 1.04, 1] }}
+                transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
+              >
+                <span className="badge-icon">📄</span>
+                <span>AI Co-Pilot Document Studio</span>
+              </motion.div>
+
+              <motion.div 
+                className="lp-hero__badge-floating lp-hero__badge-floating--3"
+                animate={{ y: [0, -12, 0] }}
+                transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+              >
+                <span className="badge-icon">🎯</span>
+                <span>15+ Marketing Frameworks (AIDA/PAS)</span>
+              </motion.div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
@@ -1046,6 +1119,202 @@ const landingStyles = `
 
 .lp-hero__social-proof strong {
   color: var(--text-primary);
+}
+
+/* ================================================================
+   HERO SHOWCASE GRAPHIC (DYNAMIC)
+   ================================================================ */
+.lp-hero__showcase {
+  margin-top: var(--space-12);
+  position: relative;
+  width: 100%;
+  max-width: 1000px;
+  margin-left: auto;
+  margin-right: auto;
+  z-index: 5;
+  perspective: 1000px;
+}
+
+.lp-hero__showcase-aura {
+  position: absolute;
+  inset: -20px;
+  background: radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.25), rgba(37, 99, 235, 0.2), transparent 70%);
+  filter: blur(40px);
+  border-radius: 30px;
+  z-index: 0;
+  animation: auraPulse 6s ease-in-out infinite alternate;
+}
+
+@keyframes auraPulse {
+  0% { transform: scale(0.95); opacity: 0.6; }
+  100% { transform: scale(1.05); opacity: 1; }
+}
+
+.lp-hero__showcase-frame {
+  position: relative;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 50px rgba(16, 185, 129, 0.25);
+  backdrop-filter: blur(20px);
+  z-index: 1;
+}
+
+.lp-hero__showcase-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lp-hero__live-indicator {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.12);
+  padding: 4px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.lp-hero__pulse-dot {
+  width: 6px;
+  height: 6px;
+  background: #10b981;
+  border-radius: 50%;
+  animation: pulseDot 1.5s infinite;
+}
+
+@keyframes pulseDot {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.lp-hero__showcase-img-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.lp-hero__showcase-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.lp-hero__shimmer-overlay {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  transform: skewX(-25deg);
+  animation: shimmerLight 5s infinite;
+}
+
+@keyframes shimmerLight {
+  0% { left: -100%; }
+  30% { left: 200%; }
+  100% { left: 200%; }
+}
+
+/* Dynamic Live AI Ticker Bar */
+.lp-hero__ticker-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(10, 15, 30, 0.9);
+  padding: 10px 18px;
+  border-top: 1px solid rgba(16, 185, 129, 0.2);
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.ticker-icon {
+  color: #10b981;
+  font-size: 1rem;
+}
+
+.ticker-text strong {
+  color: #38bdf8;
+}
+
+.lp-hero__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.lp-hero__dot.red { background: #ef4444; }
+.lp-hero__dot.yellow { background: #f59e0b; }
+.lp-hero__dot.green { background: #10b981; }
+
+.lp-hero__showcase-url {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.5);
+  margin-left: 12px;
+  font-family: monospace;
+}
+
+.lp-hero__showcase-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.lp-hero__showcase-frame:hover .lp-hero__showcase-img {
+  transform: scale(1.02);
+}
+
+/* Floating animated pills */
+.lp-hero__badge-floating {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  padding: 10px 18px;
+  border-radius: 30px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ffffff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(16, 185, 129, 0.2);
+  backdrop-filter: blur(12px);
+  z-index: 10;
+}
+
+.lp-hero__badge-floating--1 {
+  top: 15%;
+  left: -20px;
+}
+
+.lp-hero__badge-floating--2 {
+  top: 45%;
+  right: -20px;
+}
+
+.lp-hero__badge-floating--3 {
+  bottom: 10%;
+  left: 5%;
+}
+
+@media (max-width: 768px) {
+  .lp-hero__badge-floating {
+    display: none;
+  }
 }
 
 /* ================================================================
