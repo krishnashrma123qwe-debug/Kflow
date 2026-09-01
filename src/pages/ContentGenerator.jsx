@@ -235,21 +235,41 @@ export default function ContentGenerator() {
                 {/* Template Grid */}
                 {!selectedTemplate ? (
                   <div className="generator__templates-grid">
-                    {filteredTemplates.map(tmpl => (
-                      <motion.button
-                        key={tmpl.id}
-                        className="generator__template-card"
-                        onClick={() => { setSelectedTemplate(tmpl); setFieldValues({}) }}
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                      >
-                        <div className="generator__template-header">
-                          <span className="generator__template-name">{tmpl.name}</span>
-                          <span className="badge badge--primary">{tmpl.creditCost} credits</span>
-                        </div>
-                        <p className="generator__template-desc">{tmpl.description}</p>
-                      </motion.button>
-                    ))}
+                    {filteredTemplates.map(tmpl => {
+                      const isPro = tmpl.creditCost >= 5 || tmpl.category === 'marketing' || tmpl.category === 'ecommerce' || tmpl.category === 'ads'
+                      const isFreeTier = profile?.plan_tier === 'free'
+
+                      return (
+                        <motion.button
+                          key={tmpl.id}
+                          className="generator__template-card"
+                          onClick={() => {
+                            if (isPro && isFreeTier) {
+                              setRequiredCredits(tmpl.creditCost)
+                              setShowUpgradeModal(true)
+                              return
+                            }
+                            setSelectedTemplate(tmpl)
+                            setFieldValues({})
+                          }}
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                        >
+                          <div className="generator__template-header">
+                            <span className="generator__template-name">{tmpl.name}</span>
+                            <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                              {isPro && (
+                                <span className="badge badge--success" style={{ background: '#10b981', color: '#fff', fontWeight: 800, fontSize: '0.65rem' }}>
+                                  PRO
+                                </span>
+                              )}
+                              <span className="badge badge--primary">{tmpl.creditCost} credits</span>
+                            </div>
+                          </div>
+                          <p className="generator__template-desc">{tmpl.description}</p>
+                        </motion.button>
+                      )
+                    })}
                   </div>
                 ) : (
                   /* Template Fields */

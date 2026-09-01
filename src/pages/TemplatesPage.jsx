@@ -25,8 +25,8 @@ export default function TemplatesPage() {
   })
 
   const handleSelectTemplate = (tmpl) => {
-    const isPro = tmpl.creditCost >= 5 || tmpl.category === 'marketing' || tmpl.category === 'ecommerce'
-    if (isPro && isFreeTier && (profile?.credits_remaining || 0) < tmpl.creditCost) {
+    const isPro = tmpl.creditCost >= 5 || tmpl.category === 'marketing' || tmpl.category === 'ecommerce' || tmpl.category === 'ads'
+    if (isPro && isFreeTier) {
       setRequiredCredits(tmpl.creditCost)
       setShowUpgradeModal(true)
       return
