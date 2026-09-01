@@ -1,14 +1,20 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { TEMPLATE_CATEGORIES, TEMPLATES } from '../lib/templates'
+import { useAuth } from '../contexts/AuthContext'
 import Sidebar from '../components/dashboard/Sidebar'
+import UpgradeModal from '../components/UpgradeModal'
 import { motion } from 'framer-motion'
 
 export default function TemplatesPage() {
+  const { profile } = useAuth()
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false)
+  const [requiredCredits, setRequiredCredits] = useState(5)
   const navigate = useNavigate()
 
+  const isFreeTier = profile?.plan_tier === 'free'
   const categories = [{ id: 'all', name: 'All Templates', icon: '⚡' }, ...TEMPLATE_CATEGORIES]
 
   const filteredTemplates = TEMPLATES.filter(tmpl => {
@@ -18,19 +24,30 @@ export default function TemplatesPage() {
     return matchesCategory && matchesSearch
   })
 
-  const handleSelectTemplate = (tmplId) => {
-    // Navigate to create page with preselected template query param or state
-    navigate('/create', { state: { templateId: tmplId } })
+  const handleSelectTemplate = (tmpl) => {
+    const isPro = tmpl.creditCost >= 5 || tmpl.category === 'marketing' || tmpl.category === 'ecommerce'
+    if (isPro && isFreeTier && (profile?.credits_remaining || 0) < tmpl.creditCost) {
+      setRequiredCredits(tmpl.creditCost)
+      setShowUpgradeModal(true)
+      return
+    }
+    navigate('/create', { state: { templateId: tmpl.id } })
   }
 
   return (
     <>
       <Sidebar />
+      <UpgradeModal 
+        isOpen={showUpgradeModal} 
+        onClose={() => setShowUpgradeModal(false)} 
+        requiredCredits={requiredCredits} 
+        currentCredits={profile?.credits_remaining ?? 0} 
+      />
       <main className="templates-page">
         <header className="templates-page__header">
           <div>
             <h1 className="templates-page__title">📁 Template Library</h1>
-            <p className="templates-page__subtitle">Choose from 35+ professionally crafted templates to jumpstart your creation</p>
+            <p className="templates-page__subtitle">Choose from 50+ professionally crafted templates to jumpstart your creation</p>
           </div>
           <div className="templates-page__search-wrap">
             <input 
@@ -58,26 +75,36 @@ export default function TemplatesPage() {
 
         {/* Grid of Templates */}
         <div className="templates-page__grid">
-          {filteredTemplates.map((tmpl, i) => (
-            <motion.div
-              key={tmpl.id}
-              className="card card--interactive templates-page__card"
-              onClick={() => handleSelectTemplate(tmpl.id)}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: i * 0.02 }}
-            >
-              <div className="templates-page__card-header">
-                <span className="templates-page__card-icon">
-                  {categories.find(c => c.id === tmpl.category)?.icon || '📝'}
-                </span>
-                <span className="badge badge--primary">{tmpl.creditCost} credits</span>
-              </div>
-              <h3 className="templates-page__card-title">{tmpl.name}</h3>
-              <p className="templates-page__card-desc">{tmpl.description}</p>
-              <span className="templates-page__card-action">Use template →</span>
-            </motion.div>
-          ))}
+          {filteredTemplates.map((tmpl, i) => {
+            const isPro = tmpl.creditCost >= 5 || tmpl.category === 'marketing' || tmpl.category === 'ecommerce'
+            return (
+              <motion.div
+                key={tmpl.id}
+                className="card card--interactive templates-page__card"
+                onClick={() => handleSelectTemplate(tmpl)}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: i * 0.02 }}
+              >
+                <div className="templates-page__card-header">
+                  <span className="templates-page__card-icon">
+                    {categories.find(c => c.id === tmpl.category)?.icon || '📝'}
+                  </span>
+                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    {isPro && (
+                      <span className="badge badge--success" style={{ background: '#10b981', color: '#fff', fontWeight: 800, fontSize: '0.65rem' }}>
+                        PRO
+                      </span>
+                    )}
+                    <span className="badge badge--primary">{tmpl.creditCost} credits</span>
+                  </div>
+                </div>
+                <h3 className="templates-page__card-title">{tmpl.name}</h3>
+                <p className="templates-page__card-desc">{tmpl.description}</p>
+                <span className="templates-page__card-action">Use template →</span>
+              </motion.div>
+            )
+          })}
 
           {filteredTemplates.length === 0 && (
             <div className="templates-page__empty">

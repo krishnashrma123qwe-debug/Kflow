@@ -30,11 +30,11 @@ function Sidebar() {
   const navItems = [
     { emoji: '📊', label: 'Dashboard', path: '/dashboard' },
     { emoji: '✍️', label: 'Create Content', path: '/create' },
-    { emoji: '📄', label: 'AI Document Editor', path: '/editor' },
+    { emoji: '📄', label: 'AI Document Editor', path: '/editor', badge: 'PRO' },
     { emoji: '📁', label: 'Templates', path: '/templates' },
     { emoji: '📋', label: 'History', path: '/history' },
     { emoji: '📅', label: 'Calendar', path: '/calendar' },
-    { emoji: '🔄', label: 'Repurpose', path: '/repurpose' },
+    { emoji: '🔄', label: 'Repurpose', path: '/repurpose', badge: 'PRO' },
     { emoji: '⚙️', label: 'Settings', path: '/settings' },
   ]
 
@@ -68,7 +68,12 @@ function Sidebar() {
             title={collapsed ? item.label : undefined}
           >
             <span className="sidebar__link-icon">{item.emoji}</span>
-            {!collapsed && <span className="sidebar__link-label">{item.label}</span>}
+            {!collapsed && (
+              <span className="sidebar__link-label">
+                {item.label}
+                {item.badge && <span className="sidebar__pro-badge">{item.badge}</span>}
+              </span>
+            )}
             {isActive && <span className="sidebar__link-indicator" />}
           </Link>
         )
@@ -352,6 +357,21 @@ function Sidebar() {
           flex: 1;
           overflow: hidden;
           text-overflow: ellipsis;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .sidebar__pro-badge {
+          background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+          color: #fff;
+          font-size: 0.62rem;
+          font-weight: 800;
+          padding: 2px 6px;
+          border-radius: 4px;
+          margin-left: 6px;
+          letter-spacing: 0.05em;
+          line-height: 1;
         }
 
         .sidebar__link-indicator {
