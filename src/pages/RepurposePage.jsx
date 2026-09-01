@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Sidebar from '../components/dashboard/Sidebar'
 import UpgradeModal from '../components/UpgradeModal'
+import ProGate from '../components/ProGate'
 import { repurposeContent } from '../lib/ai-engine'
 import { PLATFORMS, TONES } from '../lib/templates'
 import { saveContentItem } from '../lib/contentService'
@@ -141,7 +142,14 @@ export default function RepurposePage() {
         requiredCredits={requiredCredits} 
         currentCredits={profile?.credits_remaining ?? 0} 
       />
-      <main className="repurpose-page">
+      <main className="repurpose-page" style={{ position: 'relative' }}>
+        {profile?.plan_tier === 'free' && (
+          <ProGate 
+            title="Content Repurposer is Locked" 
+            featureName="Multi-Platform Content Repurposer" 
+            description="Transform YouTube videos, blog articles, and transcripts into multi-platform social posts with 1-click batch conversion." 
+          />
+        )}
         <header className="repurpose-page__header">
           <div>
             <h1 className="repurpose-page__title">🔄 Content Repurposer</h1>

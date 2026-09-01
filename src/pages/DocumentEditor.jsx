@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import Sidebar from '../components/dashboard/Sidebar';
 import UpgradeModal from '../components/UpgradeModal';
+import ProGate from '../components/ProGate';
 import { useAuth } from '../contexts/AuthContext';
 import { generateContent } from '../lib/ai-engine';
 import { saveContentItem } from '../lib/contentService';
@@ -177,7 +178,14 @@ export default function DocumentEditor() {
         requiredCredits={requiredCredits} 
         currentCredits={profile?.credits_remaining ?? 0} 
       />
-      <main className="document-editor">
+      <main className="document-editor" style={{ position: 'relative' }}>
+        {profile?.plan_tier === 'free' && (
+          <ProGate 
+            title="AI Document Studio is Locked" 
+            featureName="AI Document Editor & Co-Pilot" 
+            description="Unlock long-form writing, 7 AI co-pilot tools, grammar fixing, and 2,000 monthly credits by upgrading to the Pro Plan." 
+          />
+        )}
         {/* Top Header */}
         <header className="document-editor__top-bar">
           <div className="document-editor__title-wrap">
