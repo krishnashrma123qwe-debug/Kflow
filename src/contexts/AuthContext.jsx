@@ -31,8 +31,12 @@ export function AuthProvider({ children }) {
 
   // Fetch user profile from Supabase
   const fetchProfile = useCallback(async (userId) => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('cf_user_profile') || 'null')
+      if (saved) setProfile(saved)
+    } catch { /* ignore */ }
+
     if (isDemoMode) {
-      setProfile(DEFAULT_PROFILE)
       return
     }
 
@@ -44,10 +48,12 @@ export function AuthProvider({ children }) {
         .single()
 
       if (error) throw error
-      if (data) setProfile(data)
+      if (data) {
+        setProfile(data)
+        localStorage.setItem('cf_user_profile', JSON.stringify(data))
+      }
     } catch (err) {
       console.warn('Profile fetch failed, using defaults:', err.message)
-      setProfile(DEFAULT_PROFILE)
     }
   }, [isDemoMode])
 
@@ -192,6 +198,14 @@ export function AuthProvider({ children }) {
       credits_monthly_limit: credits
     }
     setProfile(updated)
+    try {
+      localStorage.setItem('cf_user_profile', JSON.stringify(updated))
+    } catch { /* ignore */ }
+
+    // If user is not signed in yet, activate session so they land straight on dashboard
+    if (!user) {
+      setUser(DEMO_USER)
+    }
 
     if (!isDemoMode && user) {
       try {
