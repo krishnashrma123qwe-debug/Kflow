@@ -1,8 +1,24 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link } from 'react-router-dom'
 
-export default function UpgradeModal({ isOpen, onClose, requiredCredits = 5, currentCredits = 0 }) {
+export default function UpgradeModal({ 
+  isOpen, 
+  onClose, 
+  requiredCredits = 5, 
+  currentCredits = 0,
+  isProLock = false,
+  title = null,
+  subtitle = null,
+  ctaText = null
+}) {
   if (!isOpen) return null
+
+  const displayTitle = title || (isProLock ? 'Pro Template Locked' : 'Out of AI Credits')
+  const displaySubtitle = subtitle || (isProLock 
+    ? 'This advanced template is exclusive to Starter & Pro plans. Upgrade today to unlock all 50+ E-Commerce, Ad Copy & Marketing Framework templates!'
+    : `This generation requires ${requiredCredits} credits, but your balance has ${currentCredits} credits remaining.`)
+  const displayCta = ctaText || (isProLock ? '🚀 Upgrade to Unlock All Templates' : '🚀 Upgrade Plan & Refill Credits')
+  const icon = isProLock ? '🔒' : '⚡'
 
   return (
     <AnimatePresence>
@@ -18,12 +34,12 @@ export default function UpgradeModal({ isOpen, onClose, requiredCredits = 5, cur
           <button className="upgrade-modal-close" onClick={onClose}>✕</button>
 
           <div className="upgrade-modal-icon-wrap">
-            <span className="upgrade-modal-icon">⚡</span>
+            <span className="upgrade-modal-icon">{icon}</span>
           </div>
 
-          <h2 className="upgrade-modal-title">Out of AI Credits</h2>
+          <h2 className="upgrade-modal-title">{displayTitle}</h2>
           <p className="upgrade-modal-subtitle">
-            This generation requires <strong>{requiredCredits} credits</strong>, but your balance has <strong>{currentCredits} credits</strong> remaining.
+            {displaySubtitle}
           </p>
 
           <div className="upgrade-modal-perks">
@@ -43,7 +59,7 @@ export default function UpgradeModal({ isOpen, onClose, requiredCredits = 5, cur
 
           <div className="upgrade-modal-actions">
             <Link to="/pricing" className="btn btn--primary btn--full upgrade-btn">
-              🚀 Upgrade Plan & Refill Credits
+              {displayCta}
             </Link>
             <button className="btn btn--ghost btn--full" onClick={onClose} style={{ marginTop: '8px' }}>
               Maybe Later

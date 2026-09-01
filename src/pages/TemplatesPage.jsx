@@ -12,6 +12,7 @@ export default function TemplatesPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   const [requiredCredits, setRequiredCredits] = useState(5)
+  const [isProLock, setIsProLock] = useState(false)
   const navigate = useNavigate()
 
   const isFreeTier = profile?.plan_tier === 'free'
@@ -28,6 +29,7 @@ export default function TemplatesPage() {
     const isPro = tmpl.creditCost >= 5 || tmpl.category === 'marketing' || tmpl.category === 'ecommerce' || tmpl.category === 'ads'
     if (isPro && isFreeTier) {
       setRequiredCredits(tmpl.creditCost)
+      setIsProLock(true)
       setShowUpgradeModal(true)
       return
     }
@@ -42,6 +44,7 @@ export default function TemplatesPage() {
         onClose={() => setShowUpgradeModal(false)} 
         requiredCredits={requiredCredits} 
         currentCredits={profile?.credits_remaining ?? 0} 
+        isProLock={isProLock}
       />
       <main className="templates-page">
         <header className="templates-page__header">

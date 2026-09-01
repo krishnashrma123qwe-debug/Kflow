@@ -31,6 +31,7 @@ export default function ContentGenerator() {
   const [contentHistory, setContentHistory] = useState([])
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   const [requiredCredits, setRequiredCredits] = useState(5)
+  const [isProLock, setIsProLock] = useState(false)
   const outputRef = useRef(null)
 
   // Load history from Supabase & local cache
@@ -192,6 +193,7 @@ export default function ContentGenerator() {
         onClose={() => setShowUpgradeModal(false)} 
         requiredCredits={requiredCredits} 
         currentCredits={profile?.credits_remaining ?? 0} 
+        isProLock={isProLock}
       />
       <main className="generator">
         <div className="generator__header">
@@ -246,6 +248,7 @@ export default function ContentGenerator() {
                           onClick={() => {
                             if (isPro && isFreeTier) {
                               setRequiredCredits(tmpl.creditCost)
+                              setIsProLock(true)
                               setShowUpgradeModal(true)
                               return
                             }
