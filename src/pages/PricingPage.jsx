@@ -1,49 +1,78 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useAuth } from '../contexts/AuthContext'
+import { loadLemonScript, startCheckout } from '../lib/lemonSqueezy'
 
 export default function PricingPage() {
+  const { user, profile, upgradePlan } = useAuth()
+  const navigate = useNavigate()
   const [annualBilling, setAnnualBilling] = useState(false)
   const [checkoutPlan, setCheckoutPlan] = useState(null)
+  const [isProcessing, setIsProcessing] = useState(false)
+  const [successMessage, setSuccessMessage] = useState('')
+
+  useEffect(() => {
+    loadLemonScript()
+  }, [])
   
   const tiers = [
     {
       name: 'Free',
+      key: 'free',
       price: 0,
       annual: 0,
       credits: '50 credits',
+      creditCount: 50,
       features: ['50 AI credits/month', '5 templates', 'Basic export', 'Community support'],
       popular: false
     },
     {
       name: 'Starter',
+      key: 'starter',
       price: 29,
       annual: 23,
       credits: '500 credits',
-      features: ['500 AI credits/month', 'All 35+ templates', 'Multi-platform export', 'Content calendar', 'Email support'],
+      creditCount: 500,
+      features: ['500 AI credits/month', 'All 50+ templates', 'Multi-platform export', 'Content calendar', 'Email support'],
       popular: false
     },
     {
       name: 'Pro',
+      key: 'pro',
       price: 49,
       annual: 39,
       credits: '2,000 credits',
-      features: ['2,000 AI credits/month', 'All 35+ templates', 'Brand voice training', 'Content repurposing', 'Priority support', 'Local API key override'],
+      creditCount: 2000,
+      features: ['2,000 AI credits/month', 'All 50+ templates', 'Brand voice training', 'Content repurposing', 'Priority support', 'AI Document Studio'],
       popular: true
     },
     {
       name: 'Business',
+      key: 'business',
       price: 99,
       annual: 79,
       credits: '10,000 credits',
-      features: ['10,000 AI credits/month', 'All 35+ templates', 'Brand voice training', 'Content repurposing', 'Priority support', 'Team workspace (5 seats)', 'Custom templates'],
+      creditCount: 10000,
+      features: ['10,000 AI credits/month', 'All 50+ templates', 'Brand voice training', 'Content repurposing', 'Priority support', 'Team workspace (5 seats)', 'Custom templates'],
       popular: false
     }
   ]
 
-  const handleCheckout = (plan) => {
-    if (plan.price === 0) return
-    setCheckoutPlan(plan)
+  const handleCheckout = (tier) => {
+    if (tier.price === 0) {
+      navigate('/signup')
+      return
+    }
+
+    startCheckout({
+      planKey: tier.key,
+      isAnnual: annualBilling,
+      user,
+      onSimulatorSuccess: (simulatedData) => {
+        setCheckoutPlan({ ...tier, ...simulatedData })
+      }
+    })
   }
 
   return (
@@ -181,20 +210,32 @@ export default function PricingPage() {
                 <button 
                   className="btn btn--primary btn--full btn--lg" 
                   style={{ marginTop: 'var(--space-6)' }}
-                  onClick={() => {
-                    // Update user tier in localStorage mock
-                    const mockProf = JSON.parse(localStorage.getItem('cf_profile_mock') || 'null') || { plan_tier: 'free', credits_remaining: 50 }
-                    mockProf.plan_tier = checkoutPlan.name.toLowerCase()
-                    mockProf.credits_remaining = checkoutPlan.name === 'starter' ? 500 : checkoutPlan.name === 'pro' ? 2000 : 10000
-                    mockProf.credits_monthly_limit = mockProf.credits_remaining
-                    localStorage.setItem('cf_profile_mock', JSON.stringify(mockProf))
-                    
-                    setCheckoutPlan(null)
-                    window.location.reload() // Reload app context
+                  disabled={isProcessing}
+                  onClick={async () => {
+                    setIsProcessing(true)
+                    try {
+                      await upgradePlan(checkoutPlan.key || checkoutPlan.name.toLowerCase(), checkoutPlan.creditCount || checkoutPlan.credits)
+                      setSuccessMessage(`🎉 Successfully upgraded to the ${checkoutPlan.name} Plan! Your credits have been refilled.`)
+                      setTimeout(() => {
+                        setCheckoutPlan(null)
+                        navigate('/dashboard')
+                      }, 1200)
+                    } catch (err) {
+                      console.error('Upgrade failed:', err)
+                      setCheckoutPlan(null)
+                    } finally {
+                      setIsProcessing(false)
+                    }
                   }}
                 >
-                  🚀 Complete Purchase
+                  {isProcessing ? '⏳ Upgrading...' : '🚀 Complete Purchase'}
                 </button>
+
+                {successMessage && (
+                  <p style={{ marginTop: '12px', color: '#10b981', fontSize: '0.9rem', fontWeight: 600 }}>
+                    {successMessage}
+                  </p>
+                )}
               </div>
             </motion.div>
           </div>

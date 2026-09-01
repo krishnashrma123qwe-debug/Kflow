@@ -661,7 +661,7 @@ export default function LandingPage() {
                   ))}
                 </ul>
                 <Link
-                  to="/signup"
+                  to={tier.price === 0 ? '/signup' : '/pricing'}
                   className={`btn btn--full ${tier.popular ? 'btn--primary' : 'btn--secondary'}`}
                 >
                   {tier.cta}

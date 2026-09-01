@@ -176,6 +176,39 @@ export function AuthProvider({ children }) {
     setProfile(DEFAULT_PROFILE)
   }
 
+  // Upgrade plan tier and refill credits
+  const upgradePlan = async (newTier, creditLimit) => {
+    const limits = {
+      starter: 500,
+      pro: 2000,
+      business: 10000,
+      free: 50
+    }
+    const credits = creditLimit || limits[newTier.toLowerCase()] || 50
+    const updated = {
+      ...profile,
+      plan_tier: newTier.toLowerCase(),
+      credits_remaining: credits,
+      credits_monthly_limit: credits
+    }
+    setProfile(updated)
+
+    if (!isDemoMode && user) {
+      try {
+        await supabase
+          .from('users')
+          .update({
+            plan_tier: newTier.toLowerCase(),
+            credits_remaining: credits,
+            credits_monthly_limit: credits
+          })
+          .eq('id', user.id)
+      } catch (err) {
+        console.warn('Failed to update plan in Supabase:', err.message)
+      }
+    }
+  }
+
   // Update user profile in Supabase database
   const updateProfile = async (updates) => {
     const updated = { ...profile, ...updates }
@@ -211,6 +244,7 @@ export function AuthProvider({ children }) {
     signOut,
     useCredits,
     hasCredits,
+    upgradePlan,
     loginAsDemo,
     updateProfile,
     isAuthenticated: !!user
