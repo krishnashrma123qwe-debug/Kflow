@@ -3,7 +3,9 @@ import { useLocation } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { generateContent } from '../lib/ai-engine'
 import { TEMPLATES, TEMPLATE_CATEGORIES, TONES, PLATFORMS, getTemplateById, buildPromptFromTemplate } from '../lib/templates'
+import { saveContentItem, fetchContentHistory } from '../lib/contentService'
 import Sidebar from '../components/dashboard/Sidebar'
+import UpgradeModal from '../components/UpgradeModal'
 import { motion, AnimatePresence } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 
@@ -13,7 +15,7 @@ const LANGUAGES = [
 ]
 
 export default function ContentGenerator() {
-  const { profile, useCredits, hasCredits } = useAuth()
+  const { user, profile, useCredits, hasCredits } = useAuth()
   const location = useLocation()
   const [selectedTemplate, setSelectedTemplate] = useState(null)
   const [selectedCategory, setSelectedCategory] = useState('social')
@@ -27,15 +29,16 @@ export default function ContentGenerator() {
   const [copied, setCopied] = useState(false)
   const [mode, setMode] = useState('template') // 'template' or 'freeform'
   const [contentHistory, setContentHistory] = useState([])
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false)
+  const [requiredCredits, setRequiredCredits] = useState(5)
   const outputRef = useRef(null)
 
-  // Load history from localStorage
+  // Load history from Supabase & local cache
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('cf_content_history')
-      if (saved) setContentHistory(JSON.parse(saved))
-    } catch (e) { /* ignore */ }
-  }, [])
+    fetchContentHistory(user).then(items => {
+      if (items) setContentHistory(items)
+    })
+  }, [user])
 
   // Auto-select template from router state (when coming from templates catalog)
   useEffect(() => {
@@ -49,26 +52,21 @@ export default function ContentGenerator() {
     }
   }, [location.state])
 
-  // Save to history
-  const saveToHistory = (content, template, platform) => {
-    const entry = {
-      id: Date.now(),
+  // Save to history and database
+  const saveToHistory = async (content, template, platform) => {
+    const entryTitle = template?.name ? `${template.name} - ${fieldValues?.topic || fieldValues?.productName || 'Generated'}` : 'Custom Content'
+    const saved = await saveContentItem({
+      title: entryTitle,
       content,
-      template: template?.name || 'Freeform',
-      platform: template?.platform || 'general',
+      contentType: template?.id || 'freeform',
+      platform: template?.platform || platform || 'general',
       tone: selectedTone,
-      createdAt: new Date().toISOString(),
-      wordCount: content.split(/\s+/).length
+      user
+    })
+    
+    if (saved) {
+      setContentHistory(prev => [saved, ...prev.filter(item => item.id !== saved.id)].slice(0, 50))
     }
-    const updated = [entry, ...contentHistory].slice(0, 50)
-    setContentHistory(updated)
-    localStorage.setItem('cf_content_history', JSON.stringify(updated))
-
-    // Update stats
-    const stats = JSON.parse(localStorage.getItem('cf_stats') || '{"totalContent":0,"totalWords":0}')
-    stats.totalContent += 1
-    stats.totalWords += entry.wordCount
-    localStorage.setItem('cf_stats', JSON.stringify(stats))
   }
 
   const handleFieldChange = (fieldId, value) => {
@@ -80,6 +78,8 @@ export default function ContentGenerator() {
     
     const creditCost = selectedTemplate?.creditCost || 5
     if (!hasCredits(creditCost)) {
+      setRequiredCredits(creditCost)
+      setShowUpgradeModal(true)
       setError(`Not enough credits. You need ${creditCost} credits but have ${profile.credits_remaining}.`)
       return
     }
@@ -132,6 +132,8 @@ export default function ContentGenerator() {
     setError('')
     const cost = 2
     if (!hasCredits(cost)) {
+      setRequiredCredits(cost)
+      setShowUpgradeModal(true)
       setError(`You need at least ${cost} credits to use the Co-Writer.`)
       return
     }
@@ -149,29 +151,27 @@ export default function ContentGenerator() {
     try {
       await generateContent({
         prompt,
-        template: 'rewrite',
+        template: 'general',
         tone: selectedTone,
+        platform: selectedTemplate?.platform || 'general',
         brandVoice: profile.brand_voice,
         language: selectedLanguage,
         onChunk: (chunk, fullText) => {
           setGeneratedContent(fullText)
-          if (outputRef.current) {
-            outputRef.current.scrollTop = outputRef.current.scrollHeight
-          }
         },
         onComplete: (fullText) => {
           setGeneratedContent(fullText)
           useCredits(cost)
-          saveToHistory(fullText, { name: `Co-Writer: ${action}`, platform: selectedTemplate?.platform || 'general' })
+          saveToHistory(fullText, selectedTemplate)
           setIsGenerating(false)
         },
         onError: (err) => {
-          setError(err.message || 'Rewriting failed. Please try again.')
+          setError(err.message || 'Rewrite failed.')
           setIsGenerating(false)
         }
       })
     } catch (err) {
-      setError(err.message || 'Rewriting failed.')
+      setError(err.message || 'Rewrite failed.')
       setIsGenerating(false)
     }
   }
@@ -187,6 +187,12 @@ export default function ContentGenerator() {
   return (
     <>
       <Sidebar />
+      <UpgradeModal 
+        isOpen={showUpgradeModal} 
+        onClose={() => setShowUpgradeModal(false)} 
+        requiredCredits={requiredCredits} 
+        currentCredits={profile?.credits_remaining ?? 0} 
+      />
       <main className="generator">
         <div className="generator__header">
           <h1 className="generator__title">

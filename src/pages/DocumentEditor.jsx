@@ -2,11 +2,13 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import Sidebar from '../components/dashboard/Sidebar';
+import UpgradeModal from '../components/UpgradeModal';
 import { useAuth } from '../contexts/AuthContext';
 import { generateContent } from '../lib/ai-engine';
+import { saveContentItem } from '../lib/contentService';
 
 export default function DocumentEditor() {
-  const { user, useCredits, hasCredits } = useAuth();
+  const { user, profile, useCredits, hasCredits } = useAuth();
   
   const [documentTitle, setDocumentTitle] = useState('Untitled Document');
   const [documentContent, setDocumentContent] = useState('');
@@ -17,16 +19,19 @@ export default function DocumentEditor() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [currentAction, setCurrentAction] = useState('');
   const [saveStatus, setSaveStatus] = useState('Saved');
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [requiredCredits, setRequiredCredits] = useState(5);
   
   const textareaRef = useRef(null);
 
   // Compute word count
   const wordCount = documentContent.trim() ? documentContent.trim().split(/\s+/).length : 0;
 
-  // Handle saving to localStorage
-  const handleSave = () => {
+  // Handle saving to database and localStorage
+  const handleSave = async () => {
     setSaveStatus('Saving...');
     try {
+      // 1. Save to localStorage documents list
       const docs = JSON.parse(localStorage.getItem('kflow_documents') || '[]');
       const newDoc = {
         id: Date.now().toString(),
@@ -41,8 +46,18 @@ export default function DocumentEditor() {
       } else {
         docs.push(newDoc);
       }
-      
       localStorage.setItem('kflow_documents', JSON.stringify(docs));
+
+      // 2. Persist to Supabase content table
+      await saveContentItem({
+        title: documentTitle,
+        content: documentContent,
+        contentType: 'document',
+        platform: 'general',
+        tone: 'professional',
+        user
+      });
+
       setTimeout(() => setSaveStatus('Saved'), 500);
     } catch (err) {
       console.error('Error saving document', err);
@@ -69,7 +84,8 @@ export default function DocumentEditor() {
 
   const executeAiAction = async (action, prompt, cost, appendToEditor = false) => {
     if (!hasCredits(cost)) {
-      alert(`You need ${cost} credits to perform this action.`);
+      setRequiredCredits(cost);
+      setShowUpgradeModal(true);
       return;
     }
 
@@ -88,7 +104,7 @@ export default function DocumentEditor() {
       }
     } catch (error) {
       console.error(`Error during ${action}:`, error);
-      alert('AI processing failed. Please try again.');
+      alert('AI processing failed. Please check your API key settings or try again.');
     } finally {
       setIsProcessing(false);
       setCurrentAction('');
@@ -155,6 +171,12 @@ export default function DocumentEditor() {
   return (
     <>
       <Sidebar />
+      <UpgradeModal 
+        isOpen={showUpgradeModal} 
+        onClose={() => setShowUpgradeModal(false)} 
+        requiredCredits={requiredCredits} 
+        currentCredits={profile?.credits_remaining ?? 0} 
+      />
       <main className="document-editor">
         {/* Top Header */}
         <header className="document-editor__top-bar">

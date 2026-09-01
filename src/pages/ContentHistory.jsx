@@ -1,20 +1,24 @@
 import { useState, useEffect } from 'react'
+import { useAuth } from '../contexts/AuthContext'
+import { fetchContentHistory, deleteContentItem } from '../lib/contentService'
 import Sidebar from '../components/dashboard/Sidebar'
 import { motion, AnimatePresence } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 
 export default function ContentHistory() {
+  const { user } = useAuth()
   const [history, setHistory] = useState([])
   const [copiedId, setCopiedId] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedEntry, setSelectedEntry] = useState(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('cf_content_history')
-      if (saved) setHistory(JSON.parse(saved))
-    } catch (e) { /* ignore */ }
-  }, [])
+    fetchContentHistory(user).then(items => {
+      setHistory(items || [])
+      setLoading(false)
+    })
+  }, [user])
 
   const handleCopy = (id, text) => {
     navigator.clipboard.writeText(text)
@@ -22,12 +26,10 @@ export default function ContentHistory() {
     setTimeout(() => setCopiedId(null), 2000)
   }
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     const updated = history.filter(item => item.id !== id)
     setHistory(updated)
-    try {
-      localStorage.setItem('cf_content_history', JSON.stringify(updated))
-    } catch (e) { /* ignore */ }
+    await deleteContentItem(id, user)
     
     if (selectedEntry?.id === id) {
       setSelectedEntry(null)

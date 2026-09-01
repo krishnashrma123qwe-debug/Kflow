@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import Sidebar from '../components/dashboard/Sidebar'
+import UpgradeModal from '../components/UpgradeModal'
 import { repurposeContent } from '../lib/ai-engine'
 import { PLATFORMS, TONES } from '../lib/templates'
+import { saveContentItem } from '../lib/contentService'
 import { useAuth } from '../contexts/AuthContext'
 import { motion, AnimatePresence } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 
 export default function RepurposePage() {
-  const { profile, useCredits, hasCredits } = useAuth()
+  const { user, profile, useCredits, hasCredits } = useAuth()
   const [originalContent, setOriginalContent] = useState('')
   const [originalPlatform, setOriginalPlatform] = useState('blog')
   const [targetPlatforms, setTargetPlatforms] = useState([])
@@ -17,6 +19,8 @@ export default function RepurposePage() {
   const [isGenerating, setIsGenerating] = useState(false)
   const [error, setError] = useState('')
   const [copiedPlatform, setCopiedPlatform] = useState(null)
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false)
+  const [requiredCredits, setRequiredCredits] = useState(5)
 
   const handlePlatformToggle = (platformId) => {
     if (targetPlatforms.includes(platformId)) {
@@ -43,6 +47,8 @@ export default function RepurposePage() {
 
     const creditCost = targetPlatforms.length * 5
     if (!hasCredits(creditCost)) {
+      setRequiredCredits(creditCost)
+      setShowUpgradeModal(true)
       setError(`Not enough credits. You need ${creditCost} credits (${targetPlatforms.length} platforms × 5 credits) but have ${profile.credits_remaining}.`)
       return
     }
@@ -93,23 +99,17 @@ export default function RepurposePage() {
       setRepurposedResults(results)
       useCredits(creditCost)
       
-      // Save items to history
-      const savedHistory = JSON.parse(localStorage.getItem('cf_content_history') || '[]')
-      const newHistory = [...savedHistory]
-      
-      Object.entries(results).forEach(([plat, text]) => {
-        newHistory.unshift({
-          id: Date.now() + Math.random(),
+      // Save each repurposed piece to Supabase and cache
+      for (const [plat, text] of Object.entries(results)) {
+        await saveContentItem({
+          title: `Repurpose (${plat.toUpperCase()})`,
           content: text,
-          template: `Repurpose (${plat.toUpperCase()})`,
+          contentType: 'repurpose',
           platform: plat,
           tone: selectedTone,
-          createdAt: new Date().toISOString(),
-          wordCount: text.split(/\s+/).length
+          user
         })
-      })
-
-      localStorage.setItem('cf_content_history', JSON.stringify(newHistory.slice(0, 50)))
+      }
     } catch (err) {
       setError(err.message || 'Repurposing failed. Please try again.')
     } finally {
@@ -135,6 +135,12 @@ export default function RepurposePage() {
   return (
     <>
       <Sidebar />
+      <UpgradeModal 
+        isOpen={showUpgradeModal} 
+        onClose={() => setShowUpgradeModal(false)} 
+        requiredCredits={requiredCredits} 
+        currentCredits={profile?.credits_remaining ?? 0} 
+      />
       <main className="repurpose-page">
         <header className="repurpose-page__header">
           <div>

@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react'
 import Sidebar from '../components/dashboard/Sidebar'
+import { useAuth } from '../contexts/AuthContext'
+import { saveContentItem } from '../lib/contentService'
 import { motion, AnimatePresence } from 'framer-motion'
 
 export default function CalendarPage() {
+  const { user } = useAuth()
   const [currentDate, setCurrentDate] = useState(new Date())
   const [scheduledItems, setScheduledItems] = useState([])
   const [selectedDayItems, setSelectedDayItems] = useState([])
@@ -77,7 +80,7 @@ export default function CalendarPage() {
     setModalOpen(true)
   }
 
-  const handleAddItem = (e) => {
+  const handleAddItem = async (e) => {
     e.preventDefault()
     if (!newItemTitle.trim()) return
 
@@ -94,6 +97,17 @@ export default function CalendarPage() {
     setSelectedDayItems([...selectedDayItems, newItem])
     localStorage.setItem('cf_scheduled_items', JSON.stringify(updated))
     setNewItemTitle('')
+
+    // Persist to Supabase content table as scheduled item
+    await saveContentItem({
+      title: newItemTitle,
+      content: `[Scheduled for ${selectedDateStr} at ${newItemTime}]`,
+      contentType: newItemType.toLowerCase().replace(/\s+/g, '-'),
+      platform: 'general',
+      status: 'scheduled',
+      scheduledAt: new Date(`${selectedDateStr}T${newItemTime}:00`).toISOString(),
+      user
+    })
   }
 
   const handleDeleteItem = (id) => {

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAuth } from '../contexts/AuthContext'
 import { getAIStatus } from '../lib/ai-engine'
+import { fetchContentHistory } from '../lib/contentService'
 import Sidebar from '../components/dashboard/Sidebar'
 
 /**
@@ -43,40 +44,26 @@ function formatDate() {
 }
 
 function Dashboard() {
-  const { profile } = useAuth()
+  const { user, profile } = useAuth()
   const aiStatus = useMemo(() => getAIStatus(), [])
 
-  // Load content history from localStorage (saved by other pages)
-  const [recentContent, setRecentContent] = useState([])
+  // Load content history from Supabase / cache
+  const [contentList, setContentList] = useState([])
 
   useEffect(() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem('cf_content_history') || '[]')
-      setRecentContent(stored.slice(0, 6))
-    } catch {
-      setRecentContent([])
-    }
-  }, [])
+    fetchContentHistory(user).then(items => {
+      setContentList(items || [])
+    })
+  }, [user])
 
-  // Stats derived from localStorage / profile
-  const totalCreated = (() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem('cf_content_history') || '[]')
-      return stored.length || 0
-    } catch { return 0 }
-  })()
-
-  const wordsGenerated = (() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem('cf_content_history') || '[]')
-      if (stored.length === 0) return '0'
-      const total = stored.reduce((sum, item) => sum + (item.wordCount || item.content?.split(/\s+/).length || 0), 0)
-      return total > 1000 ? `${(total / 1000).toFixed(1)}k` : total.toString()
-    } catch { return '0' }
-  })()
+  const recentContent = contentList.slice(0, 6)
+  const totalCreated = contentList.length
+  
+  const rawWords = contentList.reduce((sum, item) => sum + (item.wordCount || item.content?.split(/\s+/).filter(Boolean).length || 0), 0)
+  const wordsGenerated = rawWords > 1000 ? `${(rawWords / 1000).toFixed(1)}k` : rawWords.toString()
 
   const creditsRemaining = profile?.credits_remaining ?? 50
-  const timeSaved = `${Math.round(totalCreated * 0.4)}h`
+  const timeSaved = `${Math.max(1, Math.round(totalCreated * 0.4))}h`
 
   // Stat cards config
   const stats = [
