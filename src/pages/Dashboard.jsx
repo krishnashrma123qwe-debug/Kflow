@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAuth } from '../contexts/AuthContext'
 import { getAIStatus } from '../lib/ai-engine'
-import { fetchContentHistory } from '../lib/contentService'
+import { fetchContentHistory, deleteContentItem } from '../lib/contentService'
 import Sidebar from '../components/dashboard/Sidebar'
+import OnboardingModal from '../components/OnboardingModal'
 
 /**
  * Dashboard — Main landing page after login
@@ -49,11 +50,20 @@ function Dashboard() {
 
   // Load content history from Supabase / cache
   const [contentList, setContentList] = useState([])
+  const [showOnboarding, setShowOnboarding] = useState(false)
 
   useEffect(() => {
     fetchContentHistory(user).then(items => {
       setContentList(items || [])
     })
+
+    // Check if first time user needs onboarding
+    try {
+      const completed = localStorage.getItem('cf_onboarding_completed')
+      if (!completed) {
+        setShowOnboarding(true)
+      }
+    } catch { /* ignore */ }
   }, [user])
 
   const recentContent = contentList.slice(0, 6)
@@ -106,6 +116,7 @@ function Dashboard() {
   return (
     <div className="dashboard">
       <Sidebar />
+      <OnboardingModal isOpen={showOnboarding} onClose={() => setShowOnboarding(false)} />
 
       <main className="dashboard__main">
         {/* ---- Header ---- */}
