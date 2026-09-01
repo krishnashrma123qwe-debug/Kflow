@@ -94,10 +94,10 @@ function Dashboard() {
     })
   }
 
-  const handleDelete = (id) => {
-    const updated = recentContent.filter((item) => item.id !== id)
-    setRecentContent(updated)
-    try { localStorage.setItem('cf_content_history', JSON.stringify(updated)) } catch {}
+  const handleDelete = async (id) => {
+    const updated = contentList.filter((item) => item.id !== id)
+    setContentList(updated)
+    await deleteContentItem(id, user)
   }
 
   /* ──────────────────────────────────────
@@ -203,30 +203,41 @@ function Dashboard() {
                 </tr>
               </thead>
               <tbody>
-                {recentContent.map((item) => (
-                  <tr key={item.id}>
-                    <td className="dashboard__table-title">{item.title}</td>
-                    <td><span className="dashboard__table-badge">{item.type}</span></td>
-                    <td><span className="dashboard__table-platform">{item.platform}</span></td>
-                    <td className="dashboard__table-date">{item.date}</td>
-                    <td className="dashboard__table-actions">
-                      <button
-                        className="dashboard__table-btn"
-                        onClick={() => handleCopy(item.content)}
-                        title="Copy content"
-                      >
-                        📋
-                      </button>
-                      <button
-                        className="dashboard__table-btn dashboard__table-btn--danger"
-                        onClick={() => handleDelete(item.id)}
-                        title="Delete"
-                      >
-                        🗑️
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {recentContent.map((item) => {
+                  const displayTitle = item.title && item.title !== 'Untitled Content' 
+                    ? item.title 
+                    : item.template || (item.content ? item.content.replace(/[#*`\n]/g, ' ').trim().slice(0, 35) + '...' : 'Generated Content')
+                  const displayType = item.template || item.type || 'General'
+                  const displayPlatform = item.platform || 'general'
+                  const displayDate = item.createdAt 
+                    ? new Date(item.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                    : (item.date || 'Today')
+
+                  return (
+                    <tr key={item.id}>
+                      <td className="dashboard__table-title">{displayTitle}</td>
+                      <td><span className="dashboard__table-badge">{displayType}</span></td>
+                      <td><span className="dashboard__table-platform">{displayPlatform}</span></td>
+                      <td className="dashboard__table-date">{displayDate}</td>
+                      <td className="dashboard__table-actions">
+                        <button
+                          className="dashboard__table-btn"
+                          onClick={() => handleCopy(item.content)}
+                          title="Copy content"
+                        >
+                          📋
+                        </button>
+                        <button
+                          className="dashboard__table-btn dashboard__table-btn--danger"
+                          onClick={() => handleDelete(item.id)}
+                          title="Delete"
+                        >
+                          🗑️
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                })}
                 {recentContent.length === 0 && (
                   <tr>
                     <td colSpan="5" className="dashboard__table-empty">
