@@ -334,28 +334,36 @@ export default function ContentGenerator() {
                       let voices = []
                       try { voices = JSON.parse(localStorage.getItem('cf_brand_voices') || '[]') } catch {}
                       return (
-                        <div className="voice-selector" style={{ background: 'rgba(30,41,59,0.5)', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)', marginBottom: '16px' }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                            <span style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.85rem' }}>🎙️ Brand Voice</span>
-                            <Link to="/settings" style={{ fontSize: '0.75rem', color: '#10b981', textDecoration: 'none', fontWeight: 500 }}>Manage Voices ⚙️</Link>
+                        <div className="input-group">
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-2)' }}>
+                            <label className="input-label" style={{ marginBottom: 0 }}>Brand Voice</label>
+                            <Link to="/settings" style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-primary)', textDecoration: 'none', fontWeight: 500 }}>
+                              Manage Voices ⚙️
+                            </Link>
                           </div>
                           {voices.length > 0 ? (
                             <select
+                              className="input"
                               value={profile?.brand_voice || ''}
                               onChange={(e) => {
                                 const v = voices.find(v => v.description === e.target.value)
                                 if (v) profile.brand_voice = v.description
                               }}
-                              style={{ width: '100%', padding: '6px 10px', background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', borderRadius: '6px', color: '#fff', fontSize: '0.82rem' }}
                             >
                               {voices.map(v => (
-                                <option key={v.id} value={v.description}>{v.name}{v.isDefault ? ' (Active)' : ''}</option>
+                                <option key={v.id} value={v.description}>
+                                  {v.name}{v.isDefault ? ' (Active)' : ''}
+                                </option>
                               ))}
                             </select>
                           ) : (
-                            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                              {profile?.brand_voice ? `Active: ${profile.brand_voice.slice(0, 40)}...` : 'Using standard tone.'}
-                              <Link to="/settings" style={{ color: '#10b981', marginLeft: '6px' }}>Create persona in Settings →</Link>
+                            <div className="input" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }} onClick={() => window.location.href = '/settings'}>
+                              <span style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
+                                {profile?.brand_voice ? `Active: ${profile.brand_voice.slice(0, 45)}...` : 'Default Neutral Voice'}
+                              </span>
+                              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-primary)' }}>
+                                Configure in Settings →
+                              </span>
                             </div>
                           )}
                         </div>
@@ -423,28 +431,36 @@ export default function ContentGenerator() {
                   let voices = []
                   try { voices = JSON.parse(localStorage.getItem('cf_brand_voices') || '[]') } catch {}
                   return (
-                    <div className="voice-selector" style={{ background: 'rgba(30,41,59,0.5)', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)', marginBottom: '16px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                        <span style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.85rem' }}>🎙️ Brand Voice</span>
-                        <Link to="/settings" style={{ fontSize: '0.75rem', color: '#10b981', textDecoration: 'none' }}>Manage Voices ⚙️</Link>
+                    <div className="input-group">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-2)' }}>
+                        <label className="input-label" style={{ marginBottom: 0 }}>Brand Voice</label>
+                        <Link to="/settings" style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-primary)', textDecoration: 'none', fontWeight: 500 }}>
+                          Manage Voices ⚙️
+                        </Link>
                       </div>
                       {voices.length > 0 ? (
                         <select
+                          className="input"
                           value={profile?.brand_voice || ''}
                           onChange={(e) => {
                             const v = voices.find(v => v.description === e.target.value)
                             if (v) profile.brand_voice = v.description
                           }}
-                          style={{ width: '100%', padding: '6px 10px', background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', borderRadius: '6px', color: '#fff', fontSize: '0.82rem' }}
                         >
                           {voices.map(v => (
-                            <option key={v.id} value={v.description}>{v.name}{v.isDefault ? ' (Active)' : ''}</option>
+                            <option key={v.id} value={v.description}>
+                              {v.name}{v.isDefault ? ' (Active)' : ''}
+                            </option>
                           ))}
                         </select>
                       ) : (
-                        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                          {profile?.brand_voice ? `Active: ${profile.brand_voice.slice(0, 40)}...` : 'Using standard tone.'}
-                          <Link to="/settings" style={{ color: '#10b981', marginLeft: '6px' }}>Create persona in Settings →</Link>
+                        <div className="input" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }} onClick={() => window.location.href = '/settings'}>
+                          <span style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
+                            {profile?.brand_voice ? `Active: ${profile.brand_voice.slice(0, 45)}...` : 'Default Neutral Voice'}
+                          </span>
+                          <span style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-primary)' }}>
+                            Configure in Settings →
+                          </span>
                         </div>
                       )}
                     </div>
@@ -768,6 +784,7 @@ export default function ContentGenerator() {
         }
         .generator__output-actions {
           display: flex;
+          align-items: center;
           gap: var(--space-2);
         }
         .generator__output-content {
@@ -871,26 +888,6 @@ export default function ContentGenerator() {
         .export-dropdown-menu button:hover {
           background: rgba(16, 185, 129, 0.15);
           color: #fff;
-        }
-        .voice-selector {
-          display: flex;
-          flex-direction: column;
-          gap: 6px;
-          margin-bottom: 16px;
-        }
-        .voice-selector label {
-          font-size: 0.82rem;
-          color: var(--text-muted);
-          white-space: nowrap;
-        }
-        .voice-selector select {
-          flex: 1;
-          padding: 6px 10px;
-          background: var(--bg-secondary);
-          border: 1px solid var(--border-subtle);
-          border-radius: 8px;
-          color: var(--text-primary);
-          font-size: 0.82rem;
         }
         @media (max-width: 1024px) {
           .generator { margin-left: 0; padding: var(--space-4); }
