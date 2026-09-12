@@ -60,7 +60,14 @@ export function AuthProvider({ children }) {
   // Initialize auth state
   useEffect(() => {
     if (isDemoMode) {
-      // In demo mode, don't auto-login — wait for user action
+      try {
+        const hasDemoSession = localStorage.getItem('cf_demo_session') === 'true'
+        if (hasDemoSession) {
+          setUser(DEMO_USER)
+          const saved = JSON.parse(localStorage.getItem('cf_user_profile') || 'null')
+          if (saved) setProfile(saved)
+        }
+      } catch { /* ignore */ }
       setLoading(false)
       return
     }
@@ -139,6 +146,10 @@ export function AuthProvider({ children }) {
 
   // Sign out
   const signOut = async () => {
+    try {
+      localStorage.removeItem('cf_demo_session')
+    } catch { /* ignore */ }
+
     if (isDemoMode) {
       setUser(null)
       setProfile(DEFAULT_PROFILE)
@@ -178,6 +189,9 @@ export function AuthProvider({ children }) {
 
   // Demo login shortcut
   const loginAsDemo = () => {
+    try {
+      localStorage.setItem('cf_demo_session', 'true')
+    } catch { /* ignore */ }
     setUser(DEMO_USER)
     setProfile(DEFAULT_PROFILE)
   }

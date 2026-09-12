@@ -357,14 +357,14 @@ export default function ContentGenerator() {
                               ))}
                             </select>
                           ) : (
-                            <div className="input" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }} onClick={() => window.location.href = '/settings'}>
+                            <Link to="/settings" className="input" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', textDecoration: 'none', cursor: 'pointer' }}>
                               <span style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
                                 {profile?.brand_voice ? `Active: ${profile.brand_voice.slice(0, 45)}...` : 'Default Neutral Voice'}
                               </span>
-                              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-primary)' }}>
+                              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-primary)', fontWeight: 500 }}>
                                 Configure in Settings →
                               </span>
-                            </div>
+                            </Link>
                           )}
                         </div>
                       )
@@ -454,14 +454,14 @@ export default function ContentGenerator() {
                           ))}
                         </select>
                       ) : (
-                        <div className="input" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }} onClick={() => window.location.href = '/settings'}>
+                        <Link to="/settings" className="input" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', textDecoration: 'none', cursor: 'pointer' }}>
                           <span style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
                             {profile?.brand_voice ? `Active: ${profile.brand_voice.slice(0, 45)}...` : 'Default Neutral Voice'}
                           </span>
-                          <span style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-primary)' }}>
+                          <span style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-primary)', fontWeight: 500 }}>
                             Configure in Settings →
                           </span>
-                        </div>
+                        </Link>
                       )}
                     </div>
                   )
