@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import Sidebar from '../components/dashboard/Sidebar'
 import { useAuth } from '../contexts/AuthContext'
 import { getAIStatus } from '../lib/ai-engine'
+import { supabase } from '../lib/supabase'
 import { motion } from 'framer-motion'
 
 export default function SettingsPage() {
@@ -28,9 +29,15 @@ export default function SettingsPage() {
       setBrandVoice(currentBrandVoice)
     }
 
+    // Load voice profiles from cloud user_metadata or localStorage
+    const cloudVoices = user?.user_metadata?.brand_voices
     const savedVoices = localStorage.getItem('cf_brand_voices')
     let parsedVoices = []
-    if (savedVoices) {
+    
+    if (Array.isArray(cloudVoices) && cloudVoices.length > 0) {
+      parsedVoices = cloudVoices
+      localStorage.setItem('cf_brand_voices', JSON.stringify(cloudVoices))
+    } else if (savedVoices) {
       try {
         parsedVoices = JSON.parse(savedVoices)
       } catch(e){}
@@ -55,7 +62,21 @@ export default function SettingsPage() {
     setGeminiKey(localStorage.getItem('cf_gemini_key') || '')
     
     setAiStatus(getAIStatus())
-  }, [profile])
+  }, [profile, user])
+
+  const syncVoices = async (updatedVoices) => {
+    setVoiceProfiles(updatedVoices)
+    localStorage.setItem('cf_brand_voices', JSON.stringify(updatedVoices))
+    if (user && !isDemoMode) {
+      try {
+        await supabase.auth.updateUser({
+          data: { brand_voices: updatedVoices }
+        })
+      } catch (err) {
+        console.warn('Could not sync brand voices to cloud:', err)
+      }
+    }
+  }
 
   const handleSaveVoice = () => {
     if (!newVoiceName.trim()) {
@@ -71,8 +92,7 @@ export default function SettingsPage() {
       isDefault: isFirst
     }
     const updatedVoices = [...voiceProfiles, newVoice]
-    setVoiceProfiles(updatedVoices)
-    localStorage.setItem('cf_brand_voices', JSON.stringify(updatedVoices))
+    syncVoices(updatedVoices)
     if (isFirst) {
       setActiveVoiceId(newVoice.id)
       setBrandVoice(newVoice.description)
@@ -84,8 +104,7 @@ export default function SettingsPage() {
 
   const handleSetActiveVoice = (id) => {
     const updatedVoices = voiceProfiles.map(v => ({ ...v, isDefault: v.id === id }))
-    setVoiceProfiles(updatedVoices)
-    localStorage.setItem('cf_brand_voices', JSON.stringify(updatedVoices))
+    syncVoices(updatedVoices)
     setActiveVoiceId(id)
     const selectedVoice = updatedVoices.find(v => v.id === id)
     if (selectedVoice) setBrandVoice(selectedVoice.description)
@@ -98,8 +117,7 @@ export default function SettingsPage() {
       setActiveVoiceId(updatedVoices[0].id)
       setBrandVoice(updatedVoices[0].description)
     }
-    setVoiceProfiles(updatedVoices)
-    localStorage.setItem('cf_brand_voices', JSON.stringify(updatedVoices))
+    syncVoices(updatedVoices)
   }
 
   const handleSave = async (e) => {
