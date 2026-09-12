@@ -859,6 +859,15 @@ select option {
   .grid-4 { grid-template-columns: 1fr; }
   
   .hide-mobile { display: none !important; }
+
+  /* Sidebar Touch Navigation Polish */
+  .sidebar__nav-link { min-height: 48px; }
+  .sidebar { 
+    overflow-y: auto; 
+    -webkit-overflow-scrolling: touch; 
+    padding-bottom: env(safe-area-inset-bottom, 16px);
+  }
+  body.sidebar-open { overflow: hidden; }
 }
 
 @media (max-width: 480px) {

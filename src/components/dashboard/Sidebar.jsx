@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 
@@ -11,6 +11,18 @@ function Sidebar() {
   const location = useLocation()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const touchStartX = useRef(null)
+
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX
+  }
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current !== null && e.changedTouches[0].clientX < touchStartX.current - 80) {
+      setMobileOpen(false)
+    }
+    touchStartX.current = null
+  }
 
   // Close mobile drawer on route change
   useEffect(() => {
@@ -145,7 +157,7 @@ function Sidebar() {
     <>
       {/* Mobile hamburger button — visible < 768px */}
       <button
-        className="sidebar__hamburger"
+        className={`sidebar__hamburger ${mobileOpen ? 'sidebar__hamburger--open' : ''}`}
         onClick={() => setMobileOpen(true)}
         aria-label="Open menu"
       >
@@ -160,6 +172,8 @@ function Sidebar() {
       {/* Sidebar */}
       <aside
         className={`sidebar ${collapsed ? 'sidebar--collapsed' : ''} ${mobileOpen ? 'sidebar--mobile-open' : ''}`}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
       >
         {/* Logo */}
         <div className="sidebar__logo">
@@ -213,7 +227,7 @@ function Sidebar() {
           display: flex;
           flex-direction: column;
           z-index: var(--z-sticky);
-          transition: width var(--transition-base), transform var(--transition-base);
+          transition: width var(--transition-base), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
           overflow: hidden;
         }
 
@@ -577,7 +591,19 @@ function Sidebar() {
           height: 2px;
           background: var(--text-primary);
           border-radius: 2px;
-          transition: all var(--transition-fast);
+          transition: all 0.3s ease;
+        }
+
+        .sidebar__hamburger--open span:nth-child(1) {
+          transform: rotate(45deg) translate(5px, 5px);
+        }
+        
+        .sidebar__hamburger--open span:nth-child(2) {
+          opacity: 0;
+        }
+        
+        .sidebar__hamburger--open span:nth-child(3) {
+          transform: rotate(-45deg) translate(5px, -5px);
         }
 
         /* ---- Overlay (mobile) ---- */

@@ -14,10 +14,40 @@ export default function SettingsPage() {
   const [savedMessage, setSavedMessage] = useState('')
   const [aiStatus, setAiStatus] = useState({ openai: false, google: false, demo: true })
 
+  const [voiceProfiles, setVoiceProfiles] = useState([])
+  const [activeVoiceId, setActiveVoiceId] = useState(null)
+  const [newVoiceName, setNewVoiceName] = useState('')
+  const [newVoiceDesc, setNewVoiceDesc] = useState('')
+  const [showAddVoice, setShowAddVoice] = useState(false)
+
   useEffect(() => {
+    let currentBrandVoice = ''
     if (profile) {
       setFullName(profile.full_name || '')
-      setBrandVoice(profile.brand_voice || '')
+      currentBrandVoice = profile.brand_voice || ''
+      setBrandVoice(currentBrandVoice)
+    }
+
+    const savedVoices = localStorage.getItem('cf_brand_voices')
+    let parsedVoices = []
+    if (savedVoices) {
+      try {
+        parsedVoices = JSON.parse(savedVoices)
+      } catch(e){}
+    }
+    
+    if (parsedVoices.length > 0) {
+      setVoiceProfiles(parsedVoices)
+      const active = parsedVoices.find(v => v.isDefault)
+      if (active) {
+        setActiveVoiceId(active.id)
+        setBrandVoice(active.description)
+      }
+    } else if (currentBrandVoice) {
+      const defaultVoice = { id: 'v-default', name: 'Default Voice', description: currentBrandVoice, isDefault: true }
+      setVoiceProfiles([defaultVoice])
+      setActiveVoiceId('v-default')
+      localStorage.setItem('cf_brand_voices', JSON.stringify([defaultVoice]))
     }
     
     // Load local config overrides if they exist
@@ -26,6 +56,47 @@ export default function SettingsPage() {
     
     setAiStatus(getAIStatus())
   }, [profile])
+
+  const handleSaveVoice = () => {
+    if (!newVoiceName || !newVoiceDesc) return
+    const isFirst = voiceProfiles.length === 0
+    const newVoice = {
+      id: 'v-' + Date.now(),
+      name: newVoiceName,
+      description: newVoiceDesc,
+      isDefault: isFirst
+    }
+    const updatedVoices = [...voiceProfiles, newVoice]
+    setVoiceProfiles(updatedVoices)
+    localStorage.setItem('cf_brand_voices', JSON.stringify(updatedVoices))
+    if (isFirst) {
+      setActiveVoiceId(newVoice.id)
+      setBrandVoice(newVoice.description)
+    }
+    setNewVoiceName('')
+    setNewVoiceDesc('')
+    setShowAddVoice(false)
+  }
+
+  const handleSetActiveVoice = (id) => {
+    const updatedVoices = voiceProfiles.map(v => ({ ...v, isDefault: v.id === id }))
+    setVoiceProfiles(updatedVoices)
+    localStorage.setItem('cf_brand_voices', JSON.stringify(updatedVoices))
+    setActiveVoiceId(id)
+    const selectedVoice = updatedVoices.find(v => v.id === id)
+    if (selectedVoice) setBrandVoice(selectedVoice.description)
+  }
+
+  const handleDeleteVoice = (id) => {
+    const updatedVoices = voiceProfiles.filter(v => v.id !== id)
+    if (activeVoiceId === id && updatedVoices.length > 0) {
+      updatedVoices[0].isDefault = true
+      setActiveVoiceId(updatedVoices[0].id)
+      setBrandVoice(updatedVoices[0].description)
+    }
+    setVoiceProfiles(updatedVoices)
+    localStorage.setItem('cf_brand_voices', JSON.stringify(updatedVoices))
+  }
 
   const handleSave = async (e) => {
     e.preventDefault()
@@ -47,6 +118,8 @@ export default function SettingsPage() {
       if (geminiKey) localStorage.setItem('cf_gemini_key', geminiKey)
       else localStorage.removeItem('cf_gemini_key')
       
+      localStorage.setItem('cf_brand_voices', JSON.stringify(voiceProfiles))
+
       setSavedMessage('✅ Settings saved successfully!')
       setTimeout(() => setSavedMessage(''), 3000)
     } catch (err) {
@@ -108,22 +181,82 @@ export default function SettingsPage() {
 
           {/* Brand Voice Section */}
           <div className="card settings-section">
-            <h2 className="settings-section__title">🎙️ Brand Voice Training</h2>
+            <h2 className="settings-section__title">🎙️ Multi-Voice Profile Manager</h2>
             <p className="settings-section__desc">
-              Describe your brand personality, target audience, values, and writing style. The AI engine will automatically adapt its generations to match this description.
+              Manage different brand voices for your AI generations. 
+              {(() => {
+                const tier = profile?.tier || profile?.plan || 'free'
+                const max = tier === 'business' ? Infinity : tier === 'pro' ? 5 : 1
+                return max === Infinity 
+                  ? ' Business plan: Unlimited voices.' 
+                  : ` ${tier.charAt(0).toUpperCase() + tier.slice(1)} plan: up to ${max} voice profile${max > 1 ? 's' : ''}.`
+              })()}
             </p>
             <div className="divider"></div>
             
-            <div className="input-group">
-              <label className="input-label">Brand Voice Description</label>
-              <textarea 
-                className="input textarea" 
-                placeholder="e.g. My brand is Kflow-ai. We help busy solopreneurs with marketing. Tone should be friendly, clear, and actionable. Avoid marketing fluff or buzzwords. Target audience is young digital creators..."
-                value={brandVoice}
-                onChange={(e) => setBrandVoice(e.target.value)}
-                style={{ minHeight: '140px' }}
-              />
+            <div className="voice-list" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+              {voiceProfiles.map(v => (
+                <div key={v.id} className="voice-card" style={{ padding: 'var(--space-4)', background: 'rgba(30,41,59,0.5)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                      <h3 style={{ fontSize: 'var(--text-base)', fontWeight: 600, margin: 0 }}>{v.name}</h3>
+                      {v.isDefault && <span className="badge badge--success" style={{ fontSize: '10px' }}>Active</span>}
+                    </div>
+                    <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+                      {!v.isDefault && (
+                        <button type="button" onClick={() => handleSetActiveVoice(v.id)} className="btn btn--secondary" style={{ padding: '4px 8px', fontSize: '12px' }}>
+                          Set Active
+                        </button>
+                      )}
+                      {voiceProfiles.length > 1 && (
+                        <button type="button" onClick={() => handleDeleteVoice(v.id)} className="btn btn--danger" style={{ padding: '4px 8px', fontSize: '12px', background: 'rgba(239,68,68,0.2)', color: '#ef4444' }}>
+                          Delete
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-muted)', margin: 0 }}>
+                    {v.description.length > 80 ? v.description.slice(0, 80) + '...' : v.description}
+                  </p>
+                </div>
+              ))}
             </div>
+
+            {(() => {
+              const tier = profile?.tier || profile?.plan || 'free'
+              const max = tier === 'business' ? Infinity : tier === 'pro' ? 5 : 1
+              if (voiceProfiles.length < max) {
+                return (
+                  <div style={{ marginTop: 'var(--space-4)' }}>
+                    {!showAddVoice ? (
+                      <button type="button" onClick={() => setShowAddVoice(true)} className="btn btn--primary" style={{ background: 'transparent', border: '1px dashed rgba(255,255,255,0.2)', width: '100%' }}>
+                        Add New Voice +
+                      </button>
+                    ) : (
+                      <div className="add-voice-form" style={{ padding: 'var(--space-4)', background: 'rgba(30,41,59,0.5)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+                        <div className="input-group">
+                          <label className="input-label">Voice Name</label>
+                          <input type="text" className="input" value={newVoiceName} onChange={e => setNewVoiceName(e.target.value)} placeholder="e.g. Professional Tone" />
+                        </div>
+                        <div className="input-group">
+                          <label className="input-label">Voice Description</label>
+                          <textarea className="input textarea" value={newVoiceDesc} onChange={e => setNewVoiceDesc(e.target.value)} placeholder="Describe the voice..." style={{ minHeight: '100px' }} />
+                        </div>
+                        <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+                          <button type="button" onClick={handleSaveVoice} className="btn btn--primary">Save Voice</button>
+                          <button type="button" onClick={() => setShowAddVoice(false)} className="btn btn--secondary">Cancel</button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )
+              }
+              return (
+                <div style={{ marginTop: 'var(--space-4)', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>
+                  You have reached the maximum number of voice profiles for your plan.
+                </div>
+              )
+            })()}
           </div>
 
           {/* API Keys Settings */}

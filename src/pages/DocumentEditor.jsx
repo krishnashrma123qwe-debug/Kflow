@@ -7,6 +7,7 @@ import ProGate from '../components/ProGate';
 import { useAuth } from '../contexts/AuthContext';
 import { generateContent } from '../lib/ai-engine';
 import { saveContentItem } from '../lib/contentService';
+import { exportAsTxt, exportAsMarkdown, exportAsPdf } from '../lib/exportUtils';
 
 export default function DocumentEditor() {
   const { user, profile, useCredits, hasCredits } = useAuth();
@@ -22,6 +23,7 @@ export default function DocumentEditor() {
   const [saveStatus, setSaveStatus] = useState('Saved');
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [requiredCredits, setRequiredCredits] = useState(5);
+  const [showExportMenu, setShowExportMenu] = useState(false);
   
   const textareaRef = useRef(null);
 
@@ -95,7 +97,7 @@ export default function DocumentEditor() {
     setAiSuggestion('');
 
     try {
-      const result = await generateContent({ prompt });
+      const result = await generateContent({ prompt, brandVoice: profile?.brand_voice });
       await useCredits(cost);
       
       if (appendToEditor) {
@@ -200,6 +202,26 @@ export default function DocumentEditor() {
           </div>
           <div className="document-editor__actions-top">
             <span className="document-editor__word-count">📊 {wordCount} words</span>
+            {documentContent && (
+              <div className="export-dropdown-wrap" style={{ position: 'relative' }}>
+                <button className="btn btn--ghost btn--sm" onClick={() => setShowExportMenu(!showExportMenu)}>
+                  📥 Export ▾
+                </button>
+                {showExportMenu && (
+                  <div className="export-dropdown-menu" onClick={() => setShowExportMenu(false)}>
+                    <button onClick={() => exportAsTxt(documentContent, documentTitle)}>
+                      📄 Download .txt
+                    </button>
+                    <button onClick={() => exportAsMarkdown(documentContent, documentTitle)}>
+                      📝 Download .md
+                    </button>
+                    <button onClick={() => exportAsPdf(documentContent, documentTitle)}>
+                      🖨️ Save as PDF
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
             <button className="btn btn--primary btn--sm" onClick={handleSave}>{saveStatus}</button>
           </div>
         </header>
@@ -566,6 +588,45 @@ Tip: Highlight any sentence to use Expand, Shorten, or Rewrite on the right pane
             width: 100%;
             font-size: 1.2rem;
           }
+        }
+        .export-dropdown-wrap {
+          position: relative;
+          display: inline-block;
+        }
+        .export-dropdown-menu {
+          position: absolute;
+          top: 100%;
+          right: 0;
+          margin-top: 4px;
+          background: rgba(15, 23, 42, 0.98);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 10px;
+          padding: 6px;
+          min-width: 180px;
+          z-index: 100;
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+        }
+        .export-dropdown-menu button {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          width: 100%;
+          padding: 8px 12px;
+          border: none;
+          background: transparent;
+          color: var(--text-secondary);
+          font-size: 0.85rem;
+          border-radius: 6px;
+          cursor: pointer;
+          transition: background 0.15s;
+          text-align: left;
+        }
+        .export-dropdown-menu button:hover {
+          background: rgba(16, 185, 129, 0.15);
+          color: #fff;
         }
       `}</style>
     </>

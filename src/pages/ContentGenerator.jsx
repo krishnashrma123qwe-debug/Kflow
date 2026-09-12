@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { generateContent } from '../lib/ai-engine'
 import { TEMPLATES, TEMPLATE_CATEGORIES, TONES, PLATFORMS, getTemplateById, buildPromptFromTemplate } from '../lib/templates'
 import { saveContentItem, fetchContentHistory } from '../lib/contentService'
+import { exportAsTxt, exportAsMarkdown, exportAsPdf } from '../lib/exportUtils'
 import Sidebar from '../components/dashboard/Sidebar'
 import UpgradeModal from '../components/UpgradeModal'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -32,6 +33,7 @@ export default function ContentGenerator() {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   const [requiredCredits, setRequiredCredits] = useState(5)
   const [isProLock, setIsProLock] = useState(false)
+  const [showExportMenu, setShowExportMenu] = useState(false)
   const outputRef = useRef(null)
 
   // Load history from Supabase & local cache
@@ -327,6 +329,31 @@ export default function ContentGenerator() {
                       </div>
                     ))}
 
+                    {/* Brand Voice Selector */}
+                    {(() => {
+                      let voices = []
+                      try { voices = JSON.parse(localStorage.getItem('cf_brand_voices') || '[]') } catch {}
+                      if (voices.length > 1) {
+                        return (
+                          <div className="voice-selector">
+                            <label>🎙️ Brand Voice:</label>
+                            <select
+                              value={profile?.brand_voice || ''}
+                              onChange={(e) => {
+                                const v = voices.find(v => v.description === e.target.value)
+                                if (v) profile.brand_voice = v.description
+                              }}
+                            >
+                              {voices.map(v => (
+                                <option key={v.id} value={v.description}>{v.name}{v.isDefault ? ' (Active)' : ''}</option>
+                              ))}
+                            </select>
+                          </div>
+                        )
+                      }
+                      return null
+                    })()}
+
                     {/* Tone Selector */}
                     <div className="input-group">
                       <label className="input-label">Tone of Voice</label>
@@ -438,6 +465,24 @@ export default function ContentGenerator() {
                     <button className="btn btn--ghost btn--sm" onClick={handleCopy}>
                       {copied ? '✅ Copied!' : '📋 Copy'}
                     </button>
+                    <div className="export-dropdown-wrap" style={{ position: 'relative' }}>
+                      <button className="btn btn--ghost btn--sm" onClick={() => setShowExportMenu(!showExportMenu)}>
+                        📥 Export ▾
+                      </button>
+                      {showExportMenu && (
+                        <div className="export-dropdown-menu" onClick={() => setShowExportMenu(false)}>
+                          <button onClick={() => exportAsTxt(generatedContent, selectedTemplate?.name || 'content')}>
+                            📄 Download .txt
+                          </button>
+                          <button onClick={() => exportAsMarkdown(generatedContent, selectedTemplate?.name || 'content')}>
+                            📝 Download .md
+                          </button>
+                          <button onClick={() => exportAsPdf(generatedContent, selectedTemplate?.name || 'Generated Content')}>
+                            🖨️ Save as PDF
+                          </button>
+                        </div>
+                      )}
+                    </div>
                     <button className="btn btn--ghost btn--sm" onClick={() => setGeneratedContent('')}>
                       🗑️ Clear
                     </button>
@@ -746,6 +791,65 @@ export default function ContentGenerator() {
           gap: var(--space-3);
           font-size: var(--text-xs);
           color: var(--text-muted);
+        }
+        .export-dropdown-wrap {
+          position: relative;
+          display: inline-block;
+        }
+        .export-dropdown-menu {
+          position: absolute;
+          top: 100%;
+          right: 0;
+          margin-top: 4px;
+          background: rgba(15, 23, 42, 0.98);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 10px;
+          padding: 6px;
+          min-width: 180px;
+          z-index: 100;
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+        }
+        .export-dropdown-menu button {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          width: 100%;
+          padding: 8px 12px;
+          border: none;
+          background: transparent;
+          color: var(--text-secondary);
+          font-size: 0.85rem;
+          border-radius: 6px;
+          cursor: pointer;
+          transition: background 0.15s;
+          text-align: left;
+        }
+        .export-dropdown-menu button:hover {
+          background: rgba(16, 185, 129, 0.15);
+          color: #fff;
+        }
+        .voice-selector {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin-bottom: 12px;
+        }
+        .voice-selector label {
+          font-size: 0.82rem;
+          color: var(--text-muted);
+          white-space: nowrap;
+        }
+        .voice-selector select {
+          flex: 1;
+          padding: 6px 10px;
+          background: var(--bg-secondary);
+          border: 1px solid var(--border-subtle);
+          border-radius: 8px;
+          color: var(--text-primary);
+          font-size: 0.82rem;
         }
         @media (max-width: 1024px) {
           .generator { margin-left: 0; padding: var(--space-4); }
