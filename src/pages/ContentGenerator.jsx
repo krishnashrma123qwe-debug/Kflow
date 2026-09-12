@@ -335,9 +335,9 @@ export default function ContentGenerator() {
                       try { voices = JSON.parse(localStorage.getItem('cf_brand_voices') || '[]') } catch {}
                       return (
                         <div className="voice-selector" style={{ background: 'rgba(30,41,59,0.5)', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)', marginBottom: '16px' }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                             <span style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.85rem' }}>🎙️ Brand Voice</span>
-                            <Link to="/settings" style={{ fontSize: '0.75rem', color: '#10b981', textDecoration: 'none' }}>Manage Voices ⚙️</Link>
+                            <Link to="/settings" style={{ fontSize: '0.75rem', color: '#10b981', textDecoration: 'none', fontWeight: 500 }}>Manage Voices ⚙️</Link>
                           </div>
                           {voices.length > 0 ? (
                             <select
@@ -874,9 +874,9 @@ export default function ContentGenerator() {
         }
         .voice-selector {
           display: flex;
-          align-items: center;
-          gap: 8px;
-          margin-bottom: 12px;
+          flex-direction: column;
+          gap: 6px;
+          margin-bottom: 16px;
         }
         .voice-selector label {
           font-size: 0.82rem;
