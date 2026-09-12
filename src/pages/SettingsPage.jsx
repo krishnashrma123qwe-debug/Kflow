@@ -58,12 +58,16 @@ export default function SettingsPage() {
   }, [profile])
 
   const handleSaveVoice = () => {
-    if (!newVoiceName || !newVoiceDesc) return
+    if (!newVoiceName.trim()) {
+      alert('Please enter a name for this voice profile.')
+      return
+    }
+    const desc = newVoiceDesc.trim() || 'Friendly, authentic, and clear communication tone.'
     const isFirst = voiceProfiles.length === 0
     const newVoice = {
       id: 'v-' + Date.now(),
-      name: newVoiceName,
-      description: newVoiceDesc,
+      name: newVoiceName.trim(),
+      description: desc,
       isDefault: isFirst
     }
     const updatedVoices = [...voiceProfiles, newVoice]
