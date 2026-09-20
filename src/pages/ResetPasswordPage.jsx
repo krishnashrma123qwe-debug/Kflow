@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
+import { supabase, isSupabaseConfigured } from '../lib/supabase'
 import { motion } from 'framer-motion'
 
 export default function ResetPasswordPage() {
@@ -27,6 +27,16 @@ export default function ResetPasswordPage() {
     }
 
     setLoading(true)
+
+    if (!isSupabaseConfigured()) {
+      setTimeout(() => {
+        setMessage('✅ Demo Mode: Password updated successfully! Redirecting you to login...')
+        setTimeout(() => {
+          navigate('/login')
+        }, 1500)
+      }, 500)
+      return
+    }
 
     try {
       const { error: updateError } = await supabase.auth.updateUser({

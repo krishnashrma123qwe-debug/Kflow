@@ -37,8 +37,10 @@ export default function ContentHistory() {
   }
 
   const filteredHistory = history.filter(item => {
-    return item.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
-           item.template.toLowerCase().includes(searchTerm.toLowerCase())
+    const content = (item.content || '').toLowerCase()
+    const template = (item.template || item.title || '').toLowerCase()
+    const term = (searchTerm || '').toLowerCase()
+    return content.includes(term) || template.includes(term)
   })
 
   return (
@@ -81,7 +83,7 @@ export default function ContentHistory() {
                     </span>
                   </div>
                   <p className="history-card__preview">
-                    {item.content.replace(/[#*`]/g, '').substring(0, 120)}...
+                    {(item.content || '').replace(/[#*`]/g, '').substring(0, 120)}...
                   </p>
                   <div className="history-card__meta">
                     <span>💬 {item.tone}</span>

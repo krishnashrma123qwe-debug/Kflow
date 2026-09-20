@@ -50,7 +50,7 @@ export default function RepurposePage() {
     if (!hasCredits(creditCost)) {
       setRequiredCredits(creditCost)
       setShowUpgradeModal(true)
-      setError(`Not enough credits. You need ${creditCost} credits (${targetPlatforms.length} platforms × 5 credits) but have ${profile.credits_remaining}.`)
+      setError(`Not enough credits. You need ${creditCost} credits (${targetPlatforms.length} platforms × 5 credits) but have ${profile?.credits_remaining ?? 0}.`)
       return
     }
 
@@ -91,7 +91,7 @@ export default function RepurposePage() {
         originalPlatform,
         targetPlatforms,
         tone: selectedTone,
-        brandVoice: profile.brand_voice,
+        brandVoice: profile?.brand_voice,
         onPlatformComplete: (platform, text) => {
           setRepurposedResults(prev => ({ ...prev, [platform]: text }))
         }

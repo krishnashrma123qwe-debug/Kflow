@@ -61,7 +61,16 @@ export default function PricingPage() {
 
   const handleCheckout = (tier) => {
     if (tier.price === 0) {
-      navigate('/signup')
+      if (user) {
+        navigate('/dashboard')
+      } else {
+        navigate('/signup')
+      }
+      return
+    }
+
+    if (!user) {
+      navigate('/signup', { state: { returnTo: '/pricing', selectedTier: tier.key } })
       return
     }
 
@@ -140,16 +149,22 @@ export default function PricingPage() {
               </ul>
 
               {tier.price === 0 ? (
-                <Link to="/signup" className="btn btn--secondary btn--full" style={{ marginTop: 'auto' }}>
-                  Get Started for Free
-                </Link>
+                <button 
+                  onClick={() => handleCheckout(tier)} 
+                  className="btn btn--secondary btn--full" 
+                  style={{ marginTop: 'auto' }}
+                  disabled={user && profile?.plan_tier === 'free'}
+                >
+                  {user ? (profile?.plan_tier === 'free' ? '✓ Current Plan' : 'Downgrade to Free') : 'Get Started for Free'}
+                </button>
               ) : (
                 <button 
                   className={`btn btn--full ${tier.popular ? 'btn--primary' : 'btn--secondary'}`}
                   style={{ marginTop: 'auto' }}
                   onClick={() => handleCheckout(tier)}
+                  disabled={profile?.plan_tier === tier.key}
                 >
-                  Choose {tier.name} Plan
+                  {profile?.plan_tier === tier.key ? '✓ Current Plan' : `Choose ${tier.name} Plan`}
                 </button>
               )}
             </motion.div>

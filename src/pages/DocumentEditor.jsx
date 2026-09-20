@@ -24,6 +24,7 @@ export default function DocumentEditor() {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [requiredCredits, setRequiredCredits] = useState(5);
   const [showExportMenu, setShowExportMenu] = useState(false);
+  const [docId, setDocId] = useState(() => 'doc_' + Date.now());
   
   const textareaRef = useRef(null);
 
@@ -37,13 +38,13 @@ export default function DocumentEditor() {
       // 1. Save to localStorage documents list
       const docs = JSON.parse(localStorage.getItem('kflow_documents') || '[]');
       const newDoc = {
-        id: Date.now().toString(),
+        id: docId,
         title: documentTitle,
         content: documentContent,
         updatedAt: new Date().toISOString()
       };
       
-      const existingDocIndex = docs.findIndex(d => d.title === documentTitle && d.content === documentContent);
+      const existingDocIndex = docs.findIndex(d => d.id === docId);
       if (existingDocIndex >= 0) {
         docs[existingDocIndex] = newDoc;
       } else {

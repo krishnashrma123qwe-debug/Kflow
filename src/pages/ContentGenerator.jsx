@@ -83,7 +83,7 @@ export default function ContentGenerator() {
     if (!hasCredits(creditCost)) {
       setRequiredCredits(creditCost)
       setShowUpgradeModal(true)
-      setError(`Not enough credits. You need ${creditCost} credits but have ${profile.credits_remaining}.`)
+      setError(`Not enough credits. You need ${creditCost} credits but have ${profile?.credits_remaining ?? 0}.`)
       return
     }
 
@@ -106,7 +106,7 @@ export default function ContentGenerator() {
         template: selectedTemplate?.id || 'general',
         tone: selectedTone,
         platform: selectedTemplate?.platform || 'general',
-        brandVoice: profile.brand_voice,
+        brandVoice: profile?.brand_voice,
         language: selectedLanguage,
         onChunk: (chunk, fullText) => {
           setGeneratedContent(fullText)
@@ -157,7 +157,7 @@ export default function ContentGenerator() {
         template: 'general',
         tone: selectedTone,
         platform: selectedTemplate?.platform || 'general',
-        brandVoice: profile.brand_voice,
+        brandVoice: profile?.brand_voice,
         language: selectedLanguage,
         onChunk: (chunk, fullText) => {
           setGeneratedContent(fullText)

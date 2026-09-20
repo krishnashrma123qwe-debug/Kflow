@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import Sidebar from '../components/dashboard/Sidebar'
 import { useAuth } from '../contexts/AuthContext'
-import { saveContentItem } from '../lib/contentService'
+import { saveContentItem, deleteContentItem } from '../lib/contentService'
 import { motion, AnimatePresence } from 'framer-motion'
 
 export default function CalendarPage() {
@@ -24,12 +24,13 @@ export default function CalendarPage() {
       if (saved) {
         setScheduledItems(JSON.parse(saved))
       } else {
-        // Mock data to pre-populate the calendar
-        const today = new Date()
+        // Mock data to pre-populate the calendar with independent dates
+        const now = Date.now()
+        const dayMs = 86400000
         const mock = [
-          { id: 1, title: 'LinkedIn Growth Tips', type: 'LinkedIn Post', date: today.toISOString().split('T')[0], time: '10:00' },
-          { id: 2, title: 'Newsletter Launch', type: 'Email', date: new Date(today.setDate(today.getDate() + 1)).toISOString().split('T')[0], time: '09:00' },
-          { id: 3, title: 'Weekly Promo Thread', type: 'Twitter Thread', date: new Date(today.setDate(today.getDate() + 2)).toISOString().split('T')[0], time: '14:00' },
+          { id: 1, title: 'LinkedIn Growth Tips', type: 'LinkedIn Post', date: new Date(now).toISOString().split('T')[0], time: '10:00' },
+          { id: 2, title: 'Newsletter Launch', type: 'Email', date: new Date(now + dayMs).toISOString().split('T')[0], time: '09:00' },
+          { id: 3, title: 'Weekly Promo Thread', type: 'Twitter Thread', date: new Date(now + dayMs * 2).toISOString().split('T')[0], time: '14:00' },
         ]
         setScheduledItems(mock)
         localStorage.setItem('cf_scheduled_items', JSON.stringify(mock))
@@ -110,11 +111,12 @@ export default function CalendarPage() {
     })
   }
 
-  const handleDeleteItem = (id) => {
+  const handleDeleteItem = async (id) => {
     const updated = scheduledItems.filter(item => item.id !== id)
     setScheduledItems(updated)
     setSelectedDayItems(selectedDayItems.filter(item => item.id !== id))
     localStorage.setItem('cf_scheduled_items', JSON.stringify(updated))
+    await deleteContentItem(id, user)
   }
 
   return (

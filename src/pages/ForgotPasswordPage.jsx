@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
+import { supabase, isSupabaseConfigured } from '../lib/supabase'
 import { motion } from 'framer-motion'
 
 export default function ForgotPasswordPage() {
@@ -14,6 +14,14 @@ export default function ForgotPasswordPage() {
     setError('')
     setMessage('')
     setLoading(true)
+
+    if (!isSupabaseConfigured()) {
+      setTimeout(() => {
+        setMessage('📧 Demo Mode: Password reset simulated! In production with Supabase connected, a secure recovery email is sent.')
+        setLoading(false)
+      }, 500)
+      return
+    }
 
     try {
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
