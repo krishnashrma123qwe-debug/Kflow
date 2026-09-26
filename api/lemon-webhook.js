@@ -13,31 +13,68 @@ const PLAN_LIMITS = {
   free: 50
 }
 
+// Disable automatic body parsing so we can read the raw byte stream for HMAC signature verification
+export const config = {
+  api: {
+    bodyParser: false
+  }
+}
+
+async function getRawBody(readable) {
+  const chunks = []
+  for await (const chunk of readable) {
+    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk)
+  }
+  return Buffer.concat(chunks)
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed' })
   }
 
-  // 1. Verify Lemon Squeezy HMAC signature
-  const rawBody = typeof req.body === 'string' ? req.body : JSON.stringify(req.body)
+  // 1. Collect exact raw body stream for HMAC calculation
+  let rawBodyBuffer
+  if (Buffer.isBuffer(req.body)) {
+    rawBodyBuffer = req.body
+  } else if (typeof req.body === 'string') {
+    rawBodyBuffer = Buffer.from(req.body, 'utf8')
+  } else {
+    rawBodyBuffer = await getRawBody(req)
+  }
+
   const signature = req.headers['x-signature']
 
+  // 2. Verify Lemon Squeezy HMAC signature
   if (WEBHOOK_SECRET && signature) {
     const hmac = crypto.createHmac('sha256', WEBHOOK_SECRET)
-    const digest = Buffer.from(hmac.update(rawBody).digest('hex'), 'utf8')
+    const digest = Buffer.from(hmac.update(rawBodyBuffer).digest('hex'), 'utf8')
     const signatureBuffer = Buffer.from(signature, 'utf8')
 
     if (digest.length !== signatureBuffer.length || !crypto.timingSafeEqual(digest, signatureBuffer)) {
+      console.error('Invalid webhook signature mismatch')
       return res.status(400).json({ error: 'Invalid webhook signature' })
     }
   }
 
-  const payload = typeof req.body === 'string' ? JSON.parse(req.body) : req.body
+  // 3. Parse JSON payload from raw body
+  let payload
+  try {
+    payload = JSON.parse(rawBodyBuffer.toString('utf8'))
+  } catch (err) {
+    return res.status(400).json({ error: 'Invalid JSON payload' })
+  }
+
   const eventName = payload.meta?.event_name
   const customData = payload.meta?.custom_data || {}
   const userId = customData.user_id
   const userEmail = payload.data?.attributes?.user_email
-  const variantName = payload.data?.attributes?.first_order_item?.variant_name?.toLowerCase() || ''
+  const variantName = (
+    payload.data?.attributes?.variant_name ||
+    payload.data?.attributes?.product_name ||
+    payload.data?.attributes?.first_order_item?.variant_name ||
+    ''
+  ).toLowerCase()
   const status = payload.data?.attributes?.status // 'active', 'cancelled', 'past_due', etc.
 
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
