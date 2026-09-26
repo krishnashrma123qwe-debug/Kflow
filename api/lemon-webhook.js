@@ -69,12 +69,16 @@ export default async function handler(req, res) {
   const customData = payload.meta?.custom_data || {}
   const userId = customData.user_id
   const userEmail = payload.data?.attributes?.user_email
-  const variantName = (
-    payload.data?.attributes?.variant_name ||
-    payload.data?.attributes?.product_name ||
-    payload.data?.attributes?.first_order_item?.variant_name ||
-    ''
-  ).toLowerCase()
+
+  // Combine all product and variant name fields to ensure "Default" variant does not hide "Pro Plan" product name
+  const searchContext = [
+    payload.data?.attributes?.product_name,
+    payload.data?.attributes?.variant_name,
+    payload.data?.attributes?.first_order_item?.product_name,
+    payload.data?.attributes?.first_order_item?.variant_name,
+    payload.meta?.custom_data?.plan_key
+  ].filter(Boolean).join(' ').toLowerCase()
+
   const status = payload.data?.attributes?.status // 'active', 'cancelled', 'past_due', etc.
 
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
@@ -85,11 +89,11 @@ export default async function handler(req, res) {
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
   try {
-    // Determine plan tier from variant name
+    // Determine plan tier from product/variant name
     let planTier = 'free'
-    if (variantName.includes('starter')) planTier = 'starter'
-    else if (variantName.includes('pro')) planTier = 'pro'
-    else if (variantName.includes('business')) planTier = 'business'
+    if (searchContext.includes('business')) planTier = 'business'
+    else if (searchContext.includes('pro')) planTier = 'pro'
+    else if (searchContext.includes('starter')) planTier = 'starter'
 
     // Handle Subscription Events
     if (eventName === 'subscription_created' || eventName === 'subscription_updated') {
@@ -138,7 +142,13 @@ export default async function handler(req, res) {
       await query
     }
 
-    return res.status(200).json({ success: true, event: eventName })
+    return res.status(200).json({ 
+      success: true, 
+      event: eventName, 
+      planTier, 
+      credits: PLAN_LIMITS[planTier] || 50,
+      targetUser: userId || userEmail 
+    })
   } catch (err) {
     console.error('Webhook handling error:', err)
     return res.status(500).json({ error: err.message })
