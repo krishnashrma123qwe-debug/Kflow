@@ -8,6 +8,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
   const [loading, setLoading] = useState(false)
   const { signUp, signInWithGoogle, loginAsDemo, isDemoMode } = useAuth()
   const navigate = useNavigate()
@@ -15,6 +16,7 @@ export default function SignupPage() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
+    setSuccessMessage('')
     setLoading(true)
 
     if (password.length < 6) {
@@ -24,11 +26,22 @@ export default function SignupPage() {
     }
 
     try {
-      const { error: authError } = await signUp(email, password, fullName)
-      if (authError) throw authError
+      const res = await signUp(email, password, fullName)
+      if (res?.error) throw res.error
+
+      if (res?.data?.user && !res?.data?.session && !isDemoMode) {
+        setSuccessMessage('🎉 Account created! We have sent a confirmation link to your email. Please check your inbox (and spam folder) to verify your account.')
+        return
+      }
+
       navigate('/dashboard')
     } catch (err) {
-      setError(err.message || 'Failed to create account')
+      const msg = err.message || ''
+      if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
+        setError('Unable to reach the authentication server. Please check your connection or Supabase configuration.')
+      } else {
+        setError(msg || 'Failed to create account')
+      }
     } finally {
       setLoading(false)
     }
@@ -68,6 +81,21 @@ export default function SignupPage() {
         {error && (
           <div className="auth-card__error">
             <span>⚠️</span> {error}
+          </div>
+        )}
+
+        {successMessage && (
+          <div className="auth-card__success" style={{
+            background: 'rgba(16, 185, 129, 0.15)',
+            border: '1px solid rgba(16, 185, 129, 0.3)',
+            color: '#34d399',
+            padding: '14px 16px',
+            borderRadius: '10px',
+            fontSize: '14px',
+            lineHeight: 1.5,
+            marginBottom: '20px'
+          }}>
+            {successMessage}
           </div>
         )}
 

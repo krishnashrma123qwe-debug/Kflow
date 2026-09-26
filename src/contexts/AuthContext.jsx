@@ -77,6 +77,9 @@ export function AuthProvider({ children }) {
       setUser(session?.user ?? null)
       if (session?.user) fetchProfile(session.user.id)
       setLoading(false)
+    }).catch(err => {
+      console.warn('Session check failed:', err)
+      setLoading(false)
     })
 
     // Listen for auth changes

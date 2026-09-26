@@ -21,7 +21,12 @@ export default function LoginPage() {
       if (authError) throw authError
       navigate('/dashboard')
     } catch (err) {
-      setError(err.message || 'Failed to sign in')
+      const msg = err.message || ''
+      if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
+        setError('Unable to connect to authentication server. Please check your network or try Demo Mode.')
+      } else {
+        setError(msg || 'Failed to sign in')
+      }
     } finally {
       setLoading(false)
     }
