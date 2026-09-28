@@ -108,6 +108,7 @@ export default function ContentGenerator() {
         platform: selectedTemplate?.platform || 'general',
         brandVoice: profile?.brand_voice,
         language: selectedLanguage,
+        creditCost: creditCost,
         onChunk: (chunk, fullText) => {
           setGeneratedContent(fullText)
           if (outputRef.current) {
@@ -159,6 +160,7 @@ export default function ContentGenerator() {
         platform: selectedTemplate?.platform || 'general',
         brandVoice: profile?.brand_voice,
         language: selectedLanguage,
+        creditCost: cost,
         onChunk: (chunk, fullText) => {
           setGeneratedContent(fullText)
         },

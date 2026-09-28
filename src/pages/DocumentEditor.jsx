@@ -98,7 +98,11 @@ export default function DocumentEditor() {
     setAiSuggestion('');
 
     try {
-      const result = await generateContent({ prompt, brandVoice: profile?.brand_voice });
+      const result = await generateContent({ 
+        prompt, 
+        brandVoice: profile?.brand_voice,
+        creditCost: cost
+      });
       await useCredits(cost);
       
       if (appendToEditor) {
