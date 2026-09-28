@@ -1,198 +1,23 @@
 /**
  * Kflow-ai — AI Engine
- * Smart routing between AI providers with streaming support
+ * Secure server-routed generation with client-side streaming and offline demo fallback
  */
 
-// Dynamic API key resolution (prioritizes user keys in localStorage for BYOK)
+import { supabase, isSupabaseConfigured } from './supabase'
+
+// Dynamic API key resolution for optional BYOK (Bring Your Own Key) in Settings
 function getOpenApiKey() {
-  return localStorage.getItem('cf_openai_key') || import.meta.env.VITE_OPENAI_API_KEY || ''
+  return localStorage.getItem('cf_openai_key') || ''
 }
 
 function getGoogleApiKey() {
-  return localStorage.getItem('cf_gemini_key') || import.meta.env.VITE_GOOGLE_AI_API_KEY || ''
+  return localStorage.getItem('cf_gemini_key') || ''
 }
 
 /**
- * Determine which AI provider to use based on available keys and content type
+ * Demo mode responses — used as instant fallback when offline or in sandbox demo mode
  */
-function getProvider(contentType) {
-  if (getOpenApiKey()) return 'openai'
-  if (getGoogleApiKey()) return 'google'
-  return 'demo' // Fallback demo mode with pre-written responses
-}
-
-/**
- * Get the appropriate model based on content length needs
- */
-function getModel(contentType) {
-  const shortContent = ['tweet', 'caption', 'headline', 'tagline', 'subject_line', 'cta']
-  if (shortContent.includes(contentType)) {
-    return 'gpt-4.1-nano' // Cheapest for short content
-  }
-  return 'gpt-4.1-mini' // Full model for long-form
-}
-
-/**
- * Build the system prompt based on user settings
- */
-function buildSystemPrompt(options = {}) {
-  const { tone = 'professional', platform = 'general', brandVoice = null, language = 'English' } = options
-
-  let systemPrompt = `You are Kflow-ai, an expert content writer and marketing strategist. You create compelling, engaging content that drives results.
-
-RULES:
-- Write ONLY the requested content — no explanations, no preamble, no "Here's your content:"
-- Match the exact format expected for the platform
-- Be specific and actionable, not generic
-- Use proven copywriting frameworks (AIDA, PAS, BAB) naturally
-- Include relevant emojis for social media platforms (sparingly for professional content)
-- Never use placeholder text like [Your Name] or [Company] — write complete, ready-to-use content`
-
-  // Add tone instructions
-  const toneGuides = {
-    professional: 'Use a polished, authoritative tone. Focus on credibility and expertise.',
-    casual: 'Use a friendly, conversational tone. Write like talking to a friend over coffee.',
-    witty: 'Use clever wordplay, humor, and unexpected angles. Be memorable and shareable.',
-    persuasive: 'Use urgency, social proof, and emotional triggers. Focus on benefits over features.',
-    storytelling: 'Use narrative structure, vivid details, and emotional arcs. Make readers feel something.',
-    educational: 'Use clear explanations, examples, and structured learning. Be the helpful expert.',
-    inspirational: 'Use motivational language, vision-casting, and empowerment. Make readers believe in possibility.',
-    bold: 'Use strong opinions, direct statements, and contrarian takes. Be unapologetically confident.'
-  }
-
-  systemPrompt += `\n\nTONE: ${toneGuides[tone] || toneGuides.professional}`
-
-  // Add platform-specific instructions
-  const platformGuides = {
-    twitter: 'Format for Twitter/X. Max 280 characters per tweet. Use thread format (1/, 2/, etc.) for longer content.',
-    linkedin: 'Format for LinkedIn. Use line breaks for readability. Open with a hook. Professional but human.',
-    instagram: 'Format for Instagram. Use emojis, line breaks, and relevant hashtags at the end.',
-    blog: 'Format as a blog post with H2/H3 headings, paragraphs, bullet points. SEO-friendly structure.',
-    email: 'Format as an email with clear subject line, greeting, body, and CTA. Direct and scannable.',
-    facebook: 'Format for Facebook. Conversational, can be longer. Encourage engagement and comments.',
-    tiktok: 'Format as a TikTok script with hook (first 3 seconds), body, and CTA. Very conversational.',
-    youtube: 'Format as a YouTube video script with hook, intro, main points, and outro + CTA.',
-    general: 'Write versatile content that can be adapted to any platform.'
-  }
-
-  systemPrompt += `\n\nPLATFORM: ${platformGuides[platform] || platformGuides.general}`
-
-  // Add brand voice if provided
-  if (brandVoice) {
-    systemPrompt += `\n\nBRAND VOICE: ${brandVoice}`
-  }
-
-  // Add language instruction
-  if (language && language !== 'English') {
-    systemPrompt += `\n\nLANGUAGE: The entire response must be written in the following language: ${language}. Do not translate names, tech keywords, or code unless appropriate.`
-  }
-
-  return systemPrompt
-}
-
-/**
- * Generate content using OpenAI API with streaming
- */
-async function generateWithOpenAI(prompt, systemPrompt, onChunk) {
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${getOpenApiKey()}`
-    },
-    body: JSON.stringify({
-      model: getModel('general'),
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: prompt }
-      ],
-      stream: true,
-      temperature: 0.8,
-      max_tokens: 2000
-    })
-  })
-
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.error?.message || 'OpenAI API error')
-  }
-
-  const reader = response.body.getReader()
-  const decoder = new TextDecoder()
-  let fullText = ''
-
-  while (true) {
-    const { done, value } = await reader.read()
-    if (done) break
-
-    const chunk = decoder.decode(value)
-    const lines = chunk.split('\n').filter(line => line.startsWith('data: '))
-
-    for (const line of lines) {
-      const data = line.replace('data: ', '')
-      if (data === '[DONE]') continue
-
-      try {
-        const parsed = JSON.parse(data)
-        const content = parsed.choices?.[0]?.delta?.content || ''
-        if (content) {
-          fullText += content
-          onChunk(content, fullText)
-        }
-      } catch (e) {
-        // Skip unparseable chunks
-      }
-    }
-  }
-
-  return fullText
-}
-
-/**
- * Generate content using Google Gemini API
- */
-async function generateWithGoogle(prompt, systemPrompt, onChunk) {
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key=${getGoogleApiKey()}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.8,
-          maxOutputTokens: 2000
-        }
-      })
-    }
-  )
-
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.error?.message || 'Google AI API error')
-  }
-
-  const data = await response.json()
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text || ''
-
-  // Simulate streaming for consistent UX
-  const words = text.split(' ')
-  let fullText = ''
-  for (let i = 0; i < words.length; i++) {
-    const word = (i === 0 ? '' : ' ') + words[i]
-    fullText += word
-    onChunk(word, fullText)
-    await new Promise(r => setTimeout(r, 20)) // 20ms per word streaming effect
-  }
-
-  return fullText
-}
-
-/**
- * Demo mode — generates realistic content without API calls
- */
-async function generateDemo(prompt, systemPrompt, onChunk) {
+async function generateDemo(prompt, platform = 'general', onChunk = () => {}) {
   const demoResponses = {
     tweet: `🚀 Just discovered a game-changing approach to productivity that saved me 3 hours this week.
 
@@ -325,64 +150,66 @@ The Kflow-ai Team
 
 P.S. This email was written in 30 seconds using AI. The irony is not lost on me. 😄`,
 
-    default: `Here's your content, tailored to your exact specifications:
+    default: `Here is your optimized content, tailored to your exact specifications:
 
-Creating impactful content doesn't have to take hours. With the right approach and tools, you can produce professional-quality content that resonates with your audience in minutes.
+Creating impactful content doesn't have to take hours. With the right strategy and tools, you can produce professional-quality copy that resonates with your audience in minutes.
 
-The key is understanding your audience, having a clear message, and delivering it in a format that matches where they consume content.
+The key is understanding your target audience, having a clear single message, and delivering it in a format tailored for where they consume content.
 
 Whether you're creating social media posts, blog articles, email campaigns, or ad copy — the principles remain the same:
 
 1. **Hook them in the first line** — You have 3 seconds to grab attention
 2. **Deliver value quickly** — Don't bury the lead
-3. **End with a clear CTA** — Tell them exactly what to do next
-
-Start with these fundamentals, and everything else follows.`
+3. **End with a clear CTA** — Tell them exactly what action to take next`
   }
 
-  // Determine which demo response to use based on the prompt
-  const promptLower = prompt.toLowerCase()
+  const promptLower = (prompt || '').toLowerCase()
   let responseText = demoResponses.default
 
-  if (promptLower.includes('tweet') || promptLower.includes('twitter') || promptLower.includes('thread')) {
+  if (platform === 'twitter' || promptLower.includes('tweet') || promptLower.includes('twitter') || promptLower.includes('thread')) {
     responseText = demoResponses.tweet
-  } else if (promptLower.includes('linkedin')) {
+  } else if (platform === 'linkedin' || promptLower.includes('linkedin')) {
     responseText = demoResponses.linkedin
-  } else if (promptLower.includes('instagram') || promptLower.includes('caption')) {
+  } else if (platform === 'instagram' || promptLower.includes('instagram') || promptLower.includes('caption')) {
     responseText = demoResponses.instagram
-  } else if (promptLower.includes('blog') || promptLower.includes('article') || promptLower.includes('guide')) {
+  } else if (platform === 'blog' || promptLower.includes('blog') || promptLower.includes('article') || promptLower.includes('guide')) {
     responseText = demoResponses.blog
-  } else if (promptLower.includes('email') || promptLower.includes('newsletter')) {
+  } else if (platform === 'email' || promptLower.includes('email') || promptLower.includes('newsletter')) {
     responseText = demoResponses.email
   }
 
-  // Simulate streaming
+  // Simulate smooth streaming
   const chars = responseText.split('')
   let fullText = ''
   for (let i = 0; i < chars.length; i++) {
     fullText += chars[i]
-    if (i % 3 === 0) { // Update every 3 chars for smooth streaming
+    if (i % 3 === 0) {
       onChunk(chars[i], fullText)
       await new Promise(r => setTimeout(r, 8))
     }
   }
-  onChunk('', fullText) // Final update
+  onChunk('', fullText)
+  return fullText
+}
 
+/**
+ * Stream text smoothly to the UI
+ */
+async function streamText(text, onChunk) {
+  const words = text.split(' ')
+  let fullText = ''
+  for (let i = 0; i < words.length; i++) {
+    const word = (i === 0 ? '' : ' ') + words[i]
+    fullText += word
+    onChunk(word, fullText)
+    await new Promise(r => setTimeout(r, 15))
+  }
   return fullText
 }
 
 /**
  * Main content generation function
- * 
- * @param {Object} options
- * @param {string} options.prompt - The user's content request
- * @param {string} options.template - Template type (tweet, blog, email, etc.)
- * @param {string} options.tone - Tone of voice
- * @param {string} options.platform - Target platform
- * @param {string} options.brandVoice - Custom brand voice description
- * @param {function} options.onChunk - Callback for streaming chunks (chunk, fullText)
- * @param {function} options.onComplete - Callback when generation is done (fullText)
- * @param {function} options.onError - Callback for errors (error)
+ * Routes to secure serverless backend /api/generate with JWT session token
  */
 export async function generateContent({
   prompt,
@@ -391,29 +218,89 @@ export async function generateContent({
   platform = 'general',
   brandVoice = null,
   language = 'English',
+  creditCost = 5,
   onChunk = () => {},
   onComplete = () => {},
   onError = () => {}
 }) {
   try {
-    const provider = getProvider(template)
-    const systemPrompt = buildSystemPrompt({ tone, platform, brandVoice, language })
-
-    let result
-
-    switch (provider) {
-      case 'openai':
-        result = await generateWithOpenAI(prompt, systemPrompt, onChunk)
-        break
-      case 'google':
-        result = await generateWithGoogle(prompt, systemPrompt, onChunk)
-        break
-      default:
-        result = await generateDemo(prompt, systemPrompt, onChunk)
+    // 1. Get user Supabase auth token
+    let sessionToken = 'demo-token'
+    if (isSupabaseConfigured() && supabase) {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (session?.access_token) {
+        sessionToken = session.access_token
+      }
     }
 
-    onComplete(result)
-    return result
+    // Check for optional custom BYOK keys
+    const userGoogleKey = getGoogleApiKey()
+    const userOpenAIKey = getOpenApiKey()
+
+    // 2. Call secure backend endpoint /api/generate
+    const response = await fetch('/api/generate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${sessionToken}`
+      },
+      body: JSON.stringify({
+        prompt,
+        template,
+        tone,
+        platform,
+        brandVoice,
+        language,
+        creditCost,
+        byokKey: userGoogleKey || userOpenAIKey || null,
+        byokProvider: userGoogleKey ? 'google' : (userOpenAIKey ? 'openai' : null)
+      })
+    })
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}))
+
+      // If server returned insufficient credits (402), propagate exact error
+      if (response.status === 402) {
+        const costErr = new Error(errData.error || 'Insufficient credits')
+        costErr.requiresUpgrade = true
+        costErr.creditsRemaining = errData.creditsRemaining
+        costErr.requiredCredits = errData.requiredCredits
+        throw costErr
+      }
+
+      // If server returned rate limit (429)
+      if (response.status === 429) {
+        throw new Error(errData.error || 'Rate limit exceeded. Please wait a minute.')
+      }
+
+      // If API endpoint is not found or fails in local offline dev, fallback to demo
+      if (response.status === 404 || response.status === 500) {
+        console.warn('Backend /api/generate unreachable, falling back to simulated generation.')
+        const fallbackText = await generateDemo(prompt, platform, onChunk)
+        onComplete(fallbackText)
+        return fallbackText
+      }
+
+      throw new Error(errData.error || `Generation failed (${response.status})`)
+    }
+
+    const data = await response.json()
+    const generatedText = data.text || ''
+
+    // Update local cache of credits if returned from backend
+    if (typeof data.creditsRemaining === 'number') {
+      try {
+        const saved = JSON.parse(localStorage.getItem('cf_user_profile') || '{}')
+        saved.credits_remaining = data.creditsRemaining
+        localStorage.setItem('cf_user_profile', JSON.stringify(saved))
+      } catch { /* ignore */ }
+    }
+
+    // Smoothly stream output to the UI
+    const streamedResult = await streamText(generatedText, onChunk)
+    onComplete(streamedResult)
+    return streamedResult
   } catch (error) {
     console.error('Content generation error:', error)
     onError(error)
@@ -450,6 +337,7 @@ Write ONLY the repurposed ${platform} content. No explanations.`
       tone,
       brandVoice,
       language,
+      creditCost: 3,
       onChunk: (chunk, text) => { fullText = text },
       onComplete: (text) => {
         results[platform] = text
@@ -466,7 +354,7 @@ Write ONLY the repurposed ${platform} content. No explanations.`
  */
 export async function bulkGenerate({
   prompt,
-  count = 5,
+  count = 3,
   template = 'general',
   tone = 'professional',
   platform = 'general',
@@ -476,7 +364,7 @@ export async function bulkGenerate({
   const variations = []
 
   for (let i = 0; i < count; i++) {
-    const variationPrompt = `${prompt}\n\n[Generate variation ${i + 1} of ${count}. Make each variation unique with different angles, hooks, or approaches.]`
+    const variationPrompt = `${prompt}\n\n[Generate unique variation ${i + 1} of ${count} with a distinct hook angle and structure.]`
 
     let result = ''
     await generateContent({
@@ -485,6 +373,7 @@ export async function bulkGenerate({
       tone,
       platform,
       brandVoice,
+      creditCost: 3,
       onChunk: (chunk, text) => { result = text },
       onComplete: (text) => {
         variations.push(text)
@@ -505,7 +394,7 @@ export function getAIStatus() {
   return {
     openai: !!okey,
     google: !!gkey,
-    demo: !okey && !gkey,
-    activeProvider: getProvider('general')
+    serverReady: true,
+    activeProvider: gkey ? 'google' : (okey ? 'openai' : 'kflow-secure-engine')
   }
 }

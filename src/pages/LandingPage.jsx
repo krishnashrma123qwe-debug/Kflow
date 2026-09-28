@@ -140,8 +140,8 @@ const PRICING_TIERS = [
     price: 99,
     annual: 79,
     credits: '10,000 credits',
-    features: ['10,000 AI credits/month', 'Everything in Pro', 'Team collaboration (5 seats)', 'Custom templates', 'Dedicated account manager', 'SSO & advanced security'],
-    cta: 'Contact Sales',
+    features: ['10,000 AI credits/month', 'Everything in Pro', 'Unlimited Brand Voices', 'All 70+ Pro templates', 'Priority high-speed AI', 'Dedicated VIP support'],
+    cta: 'Upgrade to Business',
     popular: false,
   },
 ]

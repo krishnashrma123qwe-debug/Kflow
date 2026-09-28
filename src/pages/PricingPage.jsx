@@ -54,7 +54,7 @@ export default function PricingPage() {
       annual: 79,
       credits: '10,000 credits',
       creditCount: 10000,
-      features: ['10,000 AI credits/month', 'All 50+ templates', 'Brand voice training', 'Content repurposing', 'Priority support', 'Team workspace (5 seats)', 'Custom templates'],
+      features: ['10,000 AI credits/month', 'All 70+ Pro templates', 'Unlimited Brand Voice profiles', 'Multi-platform repurposing', 'Long-form Document Studio', 'Priority high-speed AI', 'Dedicated VIP support'],
       popular: false
     }
   ]
