@@ -47,8 +47,9 @@ export async function saveContentItem({
     console.warn('Failed to save to local cache:', err)
   }
 
-  // 2. Persist to Supabase if authenticated & configured
-  if (user && isSupabaseConfigured()) {
+  // 2. Persist to Supabase if real authenticated user & configured
+  const isRealUser = user && user.id && user.id !== 'demo-user-001' && !user.id.startsWith('demo')
+  if (isRealUser && isSupabaseConfigured()) {
     try {
       const { data, error } = await supabase
         .from('content')
