@@ -12,7 +12,7 @@ const PLAN_LIMITS = {
 }
 
 export default async function handler(req, res) {
-  // 1. Verify Cron Request Authorization (optional security check for Vercel Cron)
+  // 1. Verify Cron Request Authorization
   if (CRON_SECRET) {
     const authHeader = req.headers['authorization']
     if (authHeader !== `Bearer ${CRON_SECRET}`) {
@@ -27,25 +27,56 @@ export default async function handler(req, res) {
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
   try {
-    const now = new Date().toISOString()
+    const now = new Date()
+    const nowIso = now.toISOString()
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
 
-    // 2. Fetch all active subscriptions from Supabase
+    // 2. Fetch all active subscriptions
     const { data: activeSubs, error: subsError } = await supabase
       .from('subscriptions')
-      .select('user_id, plan_tier, status, current_period_end')
+      .select('id, user_id, plan_tier, status, current_period_start, current_period_end, updated_at')
       .eq('status', 'active')
 
     if (subsError) throw subsError
 
     let updatedCount = 0
+    let skippedCount = 0
     const results = []
 
-    // 3. Process each active subscription and reset their credits
+    // 3. Check each active subscription: ONLY refill if their 30-day billing cycle ended
     for (const sub of activeSubs || []) {
       const tier = (sub.plan_tier || 'free').toLowerCase()
       const monthlyCredits = PLAN_LIMITS[tier] || 50
 
-      // Reset user credits to their full plan monthly limit
+      // Check if billing period has ended (e.g. renews_at <= now)
+      let isDueForMonthlyRefill = false
+
+      if (sub.current_period_end) {
+        const periodEnd = new Date(sub.current_period_end)
+        if (periodEnd <= now) {
+          isDueForMonthlyRefill = true
+        }
+      } else {
+        // Fallback: check if the user had a refill in the last 30 days
+        const { data: recentRefill } = await supabase
+          .from('usage_logs')
+          .select('id, created_at')
+          .eq('user_id', sub.user_id)
+          .eq('action_type', 'monthly_credit_refill')
+          .gte('created_at', thirtyDaysAgo)
+          .limit(1)
+
+        if (!recentRefill || recentRefill.length === 0) {
+          isDueForMonthlyRefill = true
+        }
+      }
+
+      if (!isDueForMonthlyRefill) {
+        skippedCount++
+        continue // Skip this user — their monthly cycle has not renewed yet!
+      }
+
+      // If their month ended today, refill their credits back to full plan limit
       const { data: updatedUser, error: updateError } = await supabase
         .from('users')
         .update({
@@ -59,6 +90,17 @@ export default async function handler(req, res) {
 
       if (!updateError && updatedUser) {
         updatedCount++
+
+        // Advance subscription period by 30 days if current_period_end had passed
+        const nextMonthEnd = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+        await supabase
+          .from('subscriptions')
+          .update({
+            current_period_start: nowIso,
+            current_period_end: nextMonthEnd
+          })
+          .eq('id', sub.id)
+
         results.push({
           userId: updatedUser.id,
           email: updatedUser.email,
@@ -66,7 +108,7 @@ export default async function handler(req, res) {
           creditsRefilled: monthlyCredits
         })
 
-        // Log monthly credit refill in usage_logs
+        // Log monthly credit refill
         await supabase
           .from('usage_logs')
           .insert({
@@ -81,9 +123,10 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       success: true,
-      timestamp: now,
+      timestamp: nowIso,
       activeSubscriptionsCount: activeSubs?.length || 0,
       refilledAccountsCount: updatedCount,
+      skippedNotDueCount: skippedCount,
       summary: results
     })
   } catch (err) {
