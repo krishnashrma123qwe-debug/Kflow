@@ -95,38 +95,51 @@ export default async function handler(req, res) {
     else if (searchContext.includes('pro')) planTier = 'pro'
     else if (searchContext.includes('starter')) planTier = 'starter'
 
-    // Handle Subscription Events
-    if (eventName === 'subscription_created' || eventName === 'subscription_updated') {
-      const credits = PLAN_LIMITS[planTier] || 50
+    // Handle Successful Subscription & Renewal Payment Events
+    if (
+      eventName === 'subscription_created' || 
+      eventName === 'subscription_updated' || 
+      eventName === 'subscription_payment_success' ||
+      eventName === 'subscription_payment_recovered'
+    ) {
+      // Only refill if status is active
+      if (!status || status === 'active') {
+        const credits = PLAN_LIMITS[planTier] || 50
 
-      // Update public.users
-      let query = supabase.from('users').update({
-        plan_tier: planTier,
-        credits_remaining: credits,
-        credits_monthly_limit: credits
-      })
-
-      if (userId) {
-        query = query.eq('id', userId)
-      } else if (userEmail) {
-        query = query.eq('email', userEmail)
-      }
-
-      await query
-
-      // Log subscription in public.subscriptions
-      if (userId) {
-        await supabase.from('subscriptions').upsert({
-          user_id: userId,
+        // Update public.users with refilled monthly credits
+        let query = supabase.from('users').update({
           plan_tier: planTier,
-          payment_provider_id: payload.data?.id?.toString(),
-          status: status || 'active',
-          current_period_start: payload.data?.attributes?.created_at,
-          current_period_end: payload.data?.attributes?.renews_at
+          credits_remaining: credits,
+          credits_monthly_limit: credits
         })
+
+        if (userId) {
+          query = query.eq('id', userId)
+        } else if (userEmail) {
+          query = query.eq('email', userEmail)
+        }
+
+        await query
+
+        // Log subscription in public.subscriptions
+        if (userId) {
+          await supabase.from('subscriptions').upsert({
+            user_id: userId,
+            plan_tier: planTier,
+            payment_provider_id: payload.data?.id?.toString(),
+            status: status || 'active',
+            current_period_start: payload.data?.attributes?.created_at,
+            current_period_end: payload.data?.attributes?.renews_at
+          })
+        }
       }
-    } else if (eventName === 'subscription_cancelled' || eventName === 'subscription_expired') {
-      // Downgrade user to free tier
+    } else if (
+      eventName === 'subscription_cancelled' || 
+      eventName === 'subscription_expired' ||
+      eventName === 'subscription_payment_failed' ||
+      eventName === 'subscription_past_due'
+    ) {
+      // Downgrade user to free tier if payment failed or subscription cancelled
       let query = supabase.from('users').update({
         plan_tier: 'free',
         credits_remaining: 50,
@@ -140,6 +153,12 @@ export default async function handler(req, res) {
       }
 
       await query
+
+      if (userId) {
+        await supabase.from('subscriptions').update({
+          status: status || 'cancelled'
+        }).eq('user_id', userId)
+      }
     }
 
     return res.status(200).json({ 
