@@ -203,21 +203,20 @@ const FAQ_DATA = [
 const FOOTER_LINKS = {
   Product: [
     { label: 'Features', href: '#features' },
-    { label: 'Pricing', href: '#pricing' },
-    { label: 'Templates', href: '#features' },
-    { label: 'API', href: '#features' },
+    { label: 'Pricing', to: '/pricing' },
+    { label: 'Templates', to: '/templates' },
+    { label: 'AI Document Studio', to: '/editor' },
   ],
-  Company: [
-    { label: 'About', href: '#' },
-    { label: 'Blog', href: '#' },
-    { label: 'Careers', href: '#' },
-    { label: 'Contact', href: '#' },
+  'Free Tools': [
+    { label: 'Free AI Humanizer', to: '/tools/ai-humanizer' },
+    { label: 'AI Detector Bypass', to: '/tools/ai-humanizer' },
+    { label: 'Headline Analyzer', to: '/tools/ai-humanizer' },
   ],
   Legal: [
     { label: 'Privacy Policy', to: '/privacy' },
     { label: 'Terms of Service', to: '/terms' },
-    { label: 'Cookie Policy', href: '#' },
-    { label: 'GDPR', href: '#' },
+    { label: 'Cookie Policy', to: '/privacy' },
+    { label: 'GDPR Compliance', to: '/privacy' },
   ],
 }
 

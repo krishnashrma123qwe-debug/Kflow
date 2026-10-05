@@ -43,6 +43,7 @@ CRITICAL RULES:
     facebook: 'Format for Facebook feed with conversational storytelling and open-ended engagement prompt.',
     tiktok: 'Format as a viral video script with Hook (first 3s), Body bullet points, and Outro/CTA.',
     youtube: 'Format as an engaging YouTube script with a 15-second retention hook, core content sections, and subscribe/comment CTA.',
+    humanizer: 'HUMANIZER MODE: Completely rewrite the input text to sound 100% human-written and undetectable by AI detectors. Vary sentence length dramatically (high burstiness), use rich and natural vocabulary (high perplexity), eliminate robotic transition phrases (furthermore, in conclusion, moreover), and preserve the exact factual meaning and core ideas.',
     general: 'Create versatile, clean copy optimized for multi-channel distribution.'
   }
 

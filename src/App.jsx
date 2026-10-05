@@ -19,6 +19,7 @@ const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
 const TermsPage = lazy(() => import('./pages/TermsPage'))
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
+const AiHumanizerPage = lazy(() => import('./pages/AiHumanizerPage'))
 
 // Loading spinner component
 function LoadingScreen() {
@@ -105,6 +106,8 @@ function AppRoutes() {
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />
+        <Route path="/tools/ai-humanizer" element={<AiHumanizerPage />} />
+        <Route path="/ai-humanizer" element={<Navigate to="/tools/ai-humanizer" replace />} />
 
         {/* Auth routes */}
         <Route path="/login" element={
