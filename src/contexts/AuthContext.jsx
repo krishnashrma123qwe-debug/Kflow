@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { supabase, isSupabaseConfigured } from '../lib/supabase'
+import { sendWelcomeEmail, sendLowCreditsEmail } from '../lib/emailService'
 
 const AuthContext = createContext(null)
 
@@ -102,6 +103,7 @@ export function AuthProvider({ children }) {
     if (isDemoMode) {
       setUser({ ...DEMO_USER, email, user_metadata: { full_name: fullName } })
       setProfile({ ...DEFAULT_PROFILE, full_name: fullName })
+      sendWelcomeEmail({ email, fullName }).catch(() => {})
       return { error: null }
     }
 
@@ -112,6 +114,11 @@ export function AuthProvider({ children }) {
         data: { full_name: fullName }
       }
     })
+
+    if (!error && email) {
+      sendWelcomeEmail({ email, fullName }).catch(() => {})
+    }
+
     return { data, error }
   }
 
@@ -171,6 +178,15 @@ export function AuthProvider({ children }) {
       ...prev,
       credits_remaining: newCredits
     }))
+
+    // Check for low credits warning email trigger (<= 10 credits)
+    if (newCredits <= 10 && user?.email && (profile?.plan_tier === 'free' || !profile?.plan_tier)) {
+      sendLowCreditsEmail({
+        email: user.email,
+        fullName: profile?.full_name || user?.user_metadata?.full_name || 'Creator',
+        remainingCredits: newCredits
+      }).catch(() => {})
+    }
 
     // Persist to Supabase if not in demo mode
     if (!isDemoMode && user) {
