@@ -4,7 +4,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { generateContent } from '../lib/ai-engine'
 import { TEMPLATES, TEMPLATE_CATEGORIES, TONES, PLATFORMS, getTemplateById, buildPromptFromTemplate } from '../lib/templates'
 import { saveContentItem, fetchContentHistory } from '../lib/contentService'
-import { exportAsTxt, exportAsMarkdown, exportAsPdf } from '../lib/exportUtils'
+import { exportAsTxt, exportAsMarkdown, exportAsPdf, shareToTwitter, shareToLinkedIn, shareToEmail } from '../lib/exportUtils'
 import Sidebar from '../components/dashboard/Sidebar'
 import UpgradeModal from '../components/UpgradeModal'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -524,6 +524,23 @@ export default function ContentGenerator() {
                     <button className="btn btn--ghost btn--sm" onClick={handleCopy}>
                       {copied ? '✅ Copied!' : '📋 Copy'}
                     </button>
+                    
+                    {/* 1-Click Social Sharing */}
+                    <button 
+                      className="btn btn--ghost btn--sm" 
+                      onClick={() => shareToTwitter(generatedContent)}
+                      title="1-Click Share to Twitter/X"
+                    >
+                      𝕏 Share
+                    </button>
+                    <button 
+                      className="btn btn--ghost btn--sm" 
+                      onClick={() => shareToLinkedIn(generatedContent)}
+                      title="Copy & Open LinkedIn Composer"
+                    >
+                      💼 LinkedIn
+                    </button>
+
                     <div className="export-dropdown-wrap" style={{ position: 'relative' }}>
                       <button className="btn btn--ghost btn--sm" onClick={() => setShowExportMenu(!showExportMenu)}>
                         📥 Export ▾
@@ -538,6 +555,9 @@ export default function ContentGenerator() {
                           </button>
                           <button onClick={() => exportAsPdf(generatedContent, selectedTemplate?.name || 'Generated Content')}>
                             🖨️ Save as PDF
+                          </button>
+                          <button onClick={() => shareToEmail(generatedContent, selectedTemplate?.name || 'Generated Content')}>
+                            ✉️ Share via Email
                           </button>
                         </div>
                       )}

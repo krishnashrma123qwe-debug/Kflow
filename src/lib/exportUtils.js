@@ -142,3 +142,39 @@ export function exportAsPdf(content, title = 'content') {
     printWindow.print()
   }, 400)
 }
+
+/**
+ * 1-Click Share to Twitter/X
+ */
+export function shareToTwitter(content) {
+  if (!content) return
+  // Strip Markdown headers/bolding for a clean tweet
+  const clean = content.replace(/[#*`]/g, '').trim()
+  const tweetText = clean.length > 270 ? clean.slice(0, 267) + '...' : clean
+  const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`
+  window.open(url, '_blank', 'width=600,height=450,noopener,noreferrer')
+}
+
+/**
+ * 1-Click Share to LinkedIn
+ * Automatically copies content to clipboard and opens LinkedIn composer
+ */
+export function shareToLinkedIn(content) {
+  if (!content) return
+  const clean = content.replace(/[#*`]/g, '').trim()
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(clean)
+  }
+  const url = `https://www.linkedin.com/feed/?shareActive=true`
+  window.open(url, '_blank', 'noopener,noreferrer')
+}
+
+/**
+ * 1-Click Share via Email
+ */
+export function shareToEmail(content, title = 'Generated Content from Kflow-ai') {
+  if (!content) return
+  const mailtoUrl = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(content)}`
+  window.location.href = mailtoUrl
+}
+

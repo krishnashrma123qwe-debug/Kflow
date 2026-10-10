@@ -7,7 +7,7 @@ import ProGate from '../components/ProGate';
 import { useAuth } from '../contexts/AuthContext';
 import { generateContent } from '../lib/ai-engine';
 import { saveContentItem } from '../lib/contentService';
-import { exportAsTxt, exportAsMarkdown, exportAsPdf } from '../lib/exportUtils';
+import { exportAsTxt, exportAsMarkdown, exportAsPdf, shareToTwitter, shareToLinkedIn, shareToEmail } from '../lib/exportUtils';
 
 export default function DocumentEditor() {
   const { user, profile, useCredits, hasCredits } = useAuth();
@@ -208,24 +208,39 @@ export default function DocumentEditor() {
           <div className="document-editor__actions-top">
             <span className="document-editor__word-count">📊 {wordCount} words</span>
             {documentContent && (
-              <div className="export-dropdown-wrap" style={{ position: 'relative' }}>
-                <button className="btn btn--ghost btn--sm" onClick={() => setShowExportMenu(!showExportMenu)}>
-                  📥 Export ▾
+              <>
+                <button 
+                  className="btn btn--ghost btn--sm" 
+                  onClick={() => shareToTwitter(documentContent)}
+                  title="Share to Twitter / X"
+                >
+                  𝕏 Share
                 </button>
-                {showExportMenu && (
-                  <div className="export-dropdown-menu" onClick={() => setShowExportMenu(false)}>
-                    <button onClick={() => exportAsTxt(documentContent, documentTitle)}>
-                      📄 Download .txt
-                    </button>
-                    <button onClick={() => exportAsMarkdown(documentContent, documentTitle)}>
-                      📝 Download .md
-                    </button>
-                    <button onClick={() => exportAsPdf(documentContent, documentTitle)}>
-                      🖨️ Save as PDF
-                    </button>
-                  </div>
-                )}
-              </div>
+                <div className="export-dropdown-wrap" style={{ position: 'relative' }}>
+                  <button className="btn btn--ghost btn--sm" onClick={() => setShowExportMenu(!showExportMenu)}>
+                    📥 Export ▾
+                  </button>
+                  {showExportMenu && (
+                    <div className="export-dropdown-menu" onClick={() => setShowExportMenu(false)}>
+                      <button onClick={() => exportAsTxt(documentContent, documentTitle)}>
+                        📄 Download .txt
+                      </button>
+                      <button onClick={() => exportAsMarkdown(documentContent, documentTitle)}>
+                        📝 Download .md
+                      </button>
+                      <button onClick={() => exportAsPdf(documentContent, documentTitle)}>
+                        🖨️ Save as PDF
+                      </button>
+                      <button onClick={() => shareToLinkedIn(documentContent)}>
+                        💼 Share to LinkedIn
+                      </button>
+                      <button onClick={() => shareToEmail(documentContent, documentTitle)}>
+                        ✉️ Share via Email
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
             )}
             <button className="btn btn--primary btn--sm" onClick={handleSave}>{saveStatus}</button>
           </div>

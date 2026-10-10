@@ -1,0 +1,26 @@
+name: Supabase Database Keep-Alive
+
+on:
+  schedule:
+    # Runs at 06:00 UTC every 3 days to ensure Supabase never sleeps due to 7-day inactivity
+    - cron: '0 6 */3 * *'
+  workflow_dispatch: # Allows manual trigger from GitHub Actions tab
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        run: |
+          echo "Sending keep-alive ping to Supabase..."
+          RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'sb_publishable_MzD3Ealj3qzvvHNnNgj4sg_UUL707Ru' }}" \
+            -H "Authorization: Bearer ${{ secrets.VITE_SUPABASE_ANON_KEY || 'sb_publishable_MzD3Ealj3qzvvHNnNgj4sg_UUL707Ru' }}" \
+            "https://jugugilllyiqmptesvxc.supabase.co/rest/v1/")
+          
+          echo "HTTP Response Code: $RESPONSE"
+          if [ "$RESPONSE" -ge 200 ] && [ "$RESPONSE" -lt 500 ]; then
+            echo "✅ Supabase project is active and healthy! Inactivity timer reset."
+          else
+            echo "⚠️ Unexpected response: $RESPONSE"
+          fi
