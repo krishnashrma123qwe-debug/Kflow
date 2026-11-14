@@ -180,12 +180,7 @@ contentforge/
 
 ---
 
-## 👨‍💻 Author
 
-**Krishna Sharma**  
-* B.Tech ECE with Minor in CS — RCOEM Nagpur  
-* GitHub: [@krishnashrma123qwe-debug](https://github.com/krishnashrma123qwe-debug)  
-* Email: [krishnashrma123qwe@gmail.com](mailto:krishnashrma123qwe@gmail.com)
 
 ---
 
