@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { motion } from 'framer-motion'
 
@@ -10,6 +10,9 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const { signIn, signInWithGoogle, loginAsDemo, isDemoMode } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const returnTo = location.state?.returnTo || '/dashboard'
+  const returnState = location.state?.selectedTier ? { selectedTier: location.state.selectedTier } : undefined
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -19,7 +22,7 @@ export default function LoginPage() {
     try {
       const { error: authError } = await signIn(email, password)
       if (authError) throw authError
-      navigate('/dashboard')
+      navigate(returnTo, { state: returnState })
     } catch (err) {
       const msg = err.message || ''
       if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
@@ -36,7 +39,7 @@ export default function LoginPage() {
     try {
       const { error: authError } = await signInWithGoogle()
       if (authError) throw authError
-      if (isDemoMode) navigate('/dashboard')
+      if (isDemoMode) navigate(returnTo, { state: returnState })
     } catch (err) {
       setError(err.message || 'Google sign-in failed')
     }
@@ -44,7 +47,7 @@ export default function LoginPage() {
 
   const handleDemoLogin = () => {
     loginAsDemo()
-    navigate('/dashboard')
+    navigate(returnTo, { state: returnState })
   }
 
   return (
@@ -133,7 +136,7 @@ export default function LoginPage() {
         </button>
 
         <p className="auth-card__footer">
-          Don't have an account? <Link to="/signup">Sign up for free</Link>
+          Don't have an account? <Link to="/signup" state={location.state}>Sign up for free</Link>
         </p>
       </motion.div>
 

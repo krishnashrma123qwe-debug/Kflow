@@ -115,11 +115,12 @@ export function AuthProvider({ children }) {
       }
     })
 
-    if (!error && email) {
+    const isDuplicateUnconfirmed = data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0
+    if (!error && email && !isDuplicateUnconfirmed) {
       sendWelcomeEmail({ email, fullName }).catch(() => {})
     }
 
-    return { data, error }
+    return { data, error, isDuplicateUnconfirmed }
   }
 
   // Sign in with email
@@ -158,6 +159,7 @@ export function AuthProvider({ children }) {
   const signOut = async () => {
     try {
       localStorage.removeItem('cf_demo_session')
+      localStorage.removeItem('cf_user_profile')
     } catch { /* ignore */ }
 
     if (isDemoMode) {
@@ -171,13 +173,20 @@ export function AuthProvider({ children }) {
     setProfile(DEFAULT_PROFILE)
   }
 
-  // Use credits
-  const useCredits = async (amount) => {
-    const newCredits = Math.max(0, profile.credits_remaining - amount)
-    setProfile(prev => ({
-      ...prev,
-      credits_remaining: newCredits
-    }))
+  // Deduct or sync credits (when authoritativeBalance is provided from server, avoid double deduction)
+  const useCredits = async (amount, authoritativeBalance = null) => {
+    const hasServerBalance = typeof authoritativeBalance === 'number' && !Number.isNaN(authoritativeBalance)
+    const newCredits = hasServerBalance
+      ? Math.max(0, authoritativeBalance)
+      : Math.max(0, (profile?.credits_remaining ?? 0) - amount)
+
+    setProfile(prev => {
+      const updated = { ...prev, credits_remaining: newCredits }
+      try {
+        localStorage.setItem('cf_user_profile', JSON.stringify(updated))
+      } catch { /* ignore */ }
+      return updated
+    })
 
     // Check for low credits warning email trigger (<= 10 credits)
     if (newCredits <= 10 && user?.email && (profile?.plan_tier === 'free' || !profile?.plan_tier)) {
@@ -188,8 +197,8 @@ export function AuthProvider({ children }) {
       }).catch(() => {})
     }
 
-    // Persist to Supabase if not in demo mode
-    if (!isDemoMode && user) {
+    // Only persist from client when server did not already deduct
+    if (!hasServerBalance && !isDemoMode && user) {
       try {
         await supabase
           .from('users')
@@ -260,15 +269,19 @@ export function AuthProvider({ children }) {
   const updateProfile = async (updates) => {
     const updated = { ...profile, ...updates }
     setProfile(updated)
+    try {
+      localStorage.setItem('cf_user_profile', JSON.stringify(updated))
+    } catch { /* ignore */ }
 
     if (!isDemoMode && user) {
       try {
+        const dbUpdates = {}
+        if (updates.full_name !== undefined) dbUpdates.full_name = updates.full_name
+        if (updates.brand_voice !== undefined) dbUpdates.brand_voice = updates.brand_voice
+
         const { error } = await supabase
           .from('users')
-          .update({
-            full_name: updates.full_name,
-            brand_voice: updates.brand_voice
-          })
+          .update(dbUpdates)
           .eq('id', user.id)
         if (error) throw error
         return { error: null }

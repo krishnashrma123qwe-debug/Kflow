@@ -207,7 +207,7 @@ export default function SettingsPage() {
             <p className="settings-section__desc">
               Manage different brand voices for your AI generations. 
               {(() => {
-                const tier = profile?.tier || profile?.plan || 'free'
+                const tier = profile?.plan_tier || profile?.tier || profile?.plan || 'free'
                 const max = tier === 'business' ? Infinity : tier === 'pro' ? 5 : 1
                 return max === Infinity 
                   ? ' Business plan: Unlimited voices.' 
@@ -245,7 +245,7 @@ export default function SettingsPage() {
             </div>
 
             {(() => {
-              const tier = profile?.tier || profile?.plan || 'free'
+              const tier = profile?.plan_tier || profile?.tier || profile?.plan || 'free'
               const max = tier === 'business' ? Infinity : tier === 'pro' ? 5 : 1
               if (voiceProfiles.length < max) {
                 return (

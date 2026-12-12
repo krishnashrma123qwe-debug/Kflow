@@ -278,7 +278,7 @@ export async function generateContent({
       if (response.status === 404 || response.status === 500) {
         console.warn('Backend /api/generate unreachable, falling back to simulated generation.')
         const fallbackText = await generateDemo(prompt, platform, onChunk)
-        onComplete(fallbackText)
+        onComplete(fallbackText, { serverDeducted: false, isDemo: true })
         return fallbackText
       }
 
@@ -287,9 +287,10 @@ export async function generateContent({
 
     const data = await response.json()
     const generatedText = data.text || ''
+    const serverDeducted = !data.isDemo && typeof data.creditsRemaining === 'number'
 
     // Update local cache of credits if returned from backend
-    if (typeof data.creditsRemaining === 'number') {
+    if (serverDeducted) {
       try {
         const saved = JSON.parse(localStorage.getItem('cf_user_profile') || '{}')
         saved.credits_remaining = data.creditsRemaining
@@ -299,7 +300,11 @@ export async function generateContent({
 
     // Smoothly stream output to the UI
     const streamedResult = await streamText(generatedText, onChunk)
-    onComplete(streamedResult)
+    onComplete(streamedResult, {
+      creditsRemaining: data.creditsRemaining,
+      serverDeducted,
+      isDemo: !!data.isDemo
+    })
     return streamedResult
   } catch (error) {
     console.error('Content generation error:', error)
@@ -337,11 +342,11 @@ Write ONLY the repurposed ${platform} content. No explanations.`
       tone,
       brandVoice,
       language,
-      creditCost: 3,
+      creditCost: 5,
       onChunk: (chunk, text) => { fullText = text },
-      onComplete: (text) => {
+      onComplete: (text, meta) => {
         results[platform] = text
-        onPlatformComplete(platform, text)
+        onPlatformComplete(platform, text, meta)
       }
     })
   }

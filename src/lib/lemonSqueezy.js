@@ -3,6 +3,8 @@
  * Supports both official Lemon.js overlay checkout and direct hosted checkout URLs
  */
 
+import { isSupabaseConfigured } from './supabase'
+
 // Environment variable configuration for Lemon Squeezy product checkout URLs
 export const LEMON_CONFIG = {
   storeUrl: import.meta.env.VITE_LEMONSQUEEZY_STORE_URL || 'https://kflow-ai.lemonsqueezy.com',
@@ -48,7 +50,7 @@ export function loadLemonScript() {
 /**
  * Open Lemon Squeezy checkout or fallback to simulator
  */
-export function startCheckout({ planKey, isAnnual = false, user = null, onSimulatorSuccess = null }) {
+export function startCheckout({ planKey, isAnnual = false, user = null, onSimulatorSuccess = null, onUnavailable = null }) {
   const planInfo = LEMON_CONFIG.plans[planKey.toLowerCase()]
   if (!planInfo) {
     console.error(`Plan "${planKey}" not found in Lemon Squeezy configuration`)
@@ -76,13 +78,24 @@ export function startCheckout({ planKey, isAnnual = false, user = null, onSimula
     return true
   }
 
-  // Fallback: trigger simulation callback for dev / sandbox mode
-  if (onSimulatorSuccess) {
+  // Only allow checkout simulator in Demo Mode (or when live checkout/Supabase isn't configured)
+  const isDemoSession = !isSupabaseConfigured() || !user || user.id === 'demo-user-001'
+  if (isDemoSession && onSimulatorSuccess) {
     onSimulatorSuccess({
       planTier: planKey.toLowerCase(),
       credits: planInfo.credits,
       name: planInfo.name,
       isAnnual
+    })
+    return false
+  }
+
+  if (onUnavailable) {
+    onUnavailable({
+      planTier: planKey.toLowerCase(),
+      name: planInfo.name,
+      isAnnual,
+      hasMonthlyFallback: !!planInfo.monthly
     })
   }
 

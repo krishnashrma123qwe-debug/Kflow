@@ -154,6 +154,14 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'A valid prompt is required' })
     }
 
+    // Sanitize creditCost so negative or invalid values cannot bypass or add credits
+    const promptWordCount = prompt.trim().split(/\s+/).filter(Boolean).length
+    const parsedCost = Number(creditCost)
+    const isFreeHumanizerTrial = template === 'humanizer' && parsedCost === 0 && promptWordCount <= 320
+    const safeCreditCost = isFreeHumanizerTrial
+      ? 0
+      : Math.max(1, Math.min(100, Number.isFinite(parsedCost) ? Math.floor(parsedCost) : 5))
+
     // 1. Verify User Session & Check Credits Server-Side
     let authenticatedUser = null
     let supabase = null
@@ -182,11 +190,11 @@ export default async function handler(req, res) {
             currentCredits = profile.credits_remaining
 
             // Check if user has sufficient credits
-            if (currentCredits < creditCost) {
+            if (currentCredits < safeCreditCost) {
               return res.status(402).json({
-                error: `Insufficient credits. This generation requires ${creditCost} credits, but you have ${currentCredits} remaining.`,
+                error: `Insufficient credits. This generation requires ${safeCreditCost} credits, but you have ${currentCredits} remaining.`,
                 creditsRemaining: currentCredits,
-                requiredCredits: creditCost,
+                requiredCredits: safeCreditCost,
                 requiresUpgrade: true
               })
             }
@@ -234,7 +242,7 @@ export default async function handler(req, res) {
     // 3. Deduct Credits & Record Usage Log Server-Side
     let remainingBalance = currentCredits
     if (authenticatedUser && supabase) {
-      const newCredits = Math.max(0, currentCredits - creditCost)
+      const newCredits = Math.max(0, currentCredits - safeCreditCost)
       remainingBalance = newCredits
 
       await supabase
@@ -248,7 +256,7 @@ export default async function handler(req, res) {
         .insert({
           user_id: authenticatedUser.id,
           action_type: 'generate_content',
-          credits_used: creditCost,
+          credits_used: safeCreditCost,
           ai_model: activeGoogleKey ? 'gemini-flash-lite' : (activeOpenAIKey ? 'gpt-4o-mini' : 'demo')
         })
     }
@@ -256,7 +264,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       text: generatedText,
       creditsRemaining: remainingBalance,
-      creditsUsed: creditCost,
+      creditsUsed: safeCreditCost,
       isDemo: isDemoUser
     })
   } catch (err) {

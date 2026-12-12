@@ -91,7 +91,7 @@ function analyzeTextMetrics(text) {
 }
 
 export default function AiHumanizerPage() {
-  const { user, profile } = useAuth()
+  const { user, profile, useCredits } = useAuth()
   const [inputText, setInputText] = useState('')
   const [outputText, setOutputText] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
@@ -101,6 +101,7 @@ export default function AiHumanizerPage() {
   const [activeFaq, setActiveFaq] = useState(null)
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   const [freeTries, setFreeTries] = useState(0)
+  const [errorMsg, setErrorMsg] = useState('')
 
   // Check if current user is Pro / Business subscriber
   const isPro = profile?.plan_tier === 'pro' || profile?.plan_tier === 'business'
@@ -148,6 +149,7 @@ export default function AiHumanizerPage() {
     setOutputText('')
     setHumanScore(null)
     setCopied(false)
+    setErrorMsg('')
 
     try {
       const prompt = `Humanize and rewrite the following text so it reads as authentic, engaging, 100% human-written content. Ensure varied sentence lengths, natural phrasing, and high burstiness. Do NOT use AI clichés.\n\nTEXT TO HUMANIZE:\n${inputText}`
@@ -161,8 +163,11 @@ export default function AiHumanizerPage() {
         onChunk: (chunk, fullText) => {
           setOutputText(fullText)
         },
-        onComplete: (fullText) => {
+        onComplete: (fullText, meta) => {
           setOutputText(fullText)
+          if (isPro) {
+            useCredits(1, meta?.serverDeducted ? meta.creditsRemaining : null)
+          }
           
           // Compute REAL mathematical metrics from the humanized output
           const metrics = analyzeTextMetrics(fullText)
@@ -179,11 +184,16 @@ export default function AiHumanizerPage() {
 
           setIsProcessing(false)
         },
-        onError: () => {
+        onError: (err) => {
+          if (err?.requiresUpgrade) {
+            setShowUpgradeModal(true)
+          }
+          setErrorMsg(err?.message || 'Humanization failed. Please try again.')
           setIsProcessing(false)
         }
       })
-    } catch {
+    } catch (err) {
+      setErrorMsg(err?.message || 'Humanization failed. Please try again.')
       setIsProcessing(false)
     }
   }
@@ -394,6 +404,19 @@ export default function AiHumanizerPage() {
               </div>
 
               <div className="panel-output-area">
+                {errorMsg && (
+                  <div style={{
+                    background: 'rgba(239, 68, 68, 0.12)',
+                    border: '1px solid rgba(239, 68, 68, 0.35)',
+                    color: '#fca5a5',
+                    padding: '12px 14px',
+                    borderRadius: '10px',
+                    fontSize: '0.88rem',
+                    marginBottom: '12px'
+                  }}>
+                    ⚠️ {errorMsg}
+                  </div>
+                )}
                 {outputText ? (
                   <div className="output-content">
                     <p>{outputText}</p>

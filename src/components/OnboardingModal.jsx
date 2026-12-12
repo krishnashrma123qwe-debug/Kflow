@@ -4,13 +4,15 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 
 export default function OnboardingModal({ isOpen, onClose }) {
-  const { updateProfile } = useAuth()
+  const { user, updateProfile } = useAuth()
   const navigate = useNavigate()
   const [step, setStep] = useState(1)
   const [selectedRole, setSelectedRole] = useState('creator')
   const [selectedVoice, setSelectedVoice] = useState('casual')
 
   if (!isOpen) return null
+
+  const onboardingKey = user?.id ? `cf_onboarding_completed_${user.id}` : 'cf_onboarding_completed'
 
   const roles = [
     { id: 'creator', emoji: '📱', title: 'Content Creator', desc: 'YouTube, Twitter, LinkedIn & Threads' },
@@ -33,7 +35,7 @@ export default function OnboardingModal({ isOpen, onClose }) {
     
     // Mark onboarding complete in localStorage
     try {
-      localStorage.setItem('cf_onboarding_completed', 'true')
+      localStorage.setItem(onboardingKey, 'true')
     } catch { /* ignore */ }
 
     onClose()
@@ -42,7 +44,7 @@ export default function OnboardingModal({ isOpen, onClose }) {
 
   const handleSkip = () => {
     try {
-      localStorage.setItem('cf_onboarding_completed', 'true')
+      localStorage.setItem(onboardingKey, 'true')
     } catch { /* ignore */ }
     onClose()
   }

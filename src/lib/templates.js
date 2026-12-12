@@ -659,8 +659,16 @@ export function getTemplateById(templateId) {
 /**
  * Build the prompt from a template and user inputs
  */
-export function buildPromptFromTemplate(template, fieldValues) {
+export function buildPromptFromTemplate(template, fieldValues = {}) {
   let prompt = template.promptTemplate
+  // Substitute all defined template fields (falling back to default option for selects)
+  for (const field of template.fields || []) {
+    const defaultVal = field.type === 'select' ? (field.options?.[0] || '') : ''
+    const value = fieldValues[field.id] !== undefined && fieldValues[field.id] !== ''
+      ? fieldValues[field.id]
+      : defaultVal
+    prompt = prompt.replace(new RegExp(`\\{${field.id}\\}`, 'g'), value)
+  }
   for (const [key, value] of Object.entries(fieldValues)) {
     prompt = prompt.replace(new RegExp(`\\{${key}\\}`, 'g'), value || '')
   }

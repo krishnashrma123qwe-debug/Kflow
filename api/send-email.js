@@ -7,11 +7,21 @@ const RESEND_API_KEY = process.env.RESEND_API_KEY || ''
 const APP_URL = process.env.VITE_APP_URL || 'https://kflow-ai-app.vercel.app'
 const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'Kflow-ai <onboarding@resend.dev>'
 
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 /**
  * ── HTML Email Templates ──
  */
 
 function getWelcomeTemplate({ fullName = 'Creator', appUrl = APP_URL }) {
+  const safeName = escapeHtml(fullName)
   return `
 <!DOCTYPE html>
 <html lang="en">
@@ -39,7 +49,7 @@ function getWelcomeTemplate({ fullName = 'Creator', appUrl = APP_URL }) {
           <tr>
             <td style="padding: 36px; text-align: left;">
               <h1 style="font-size: 22px; font-weight: 700; color: #ffffff; margin: 0 0 16px 0;">
-                Welcome aboard, ${fullName}! 🚀
+                Welcome aboard, ${safeName}! 🚀
               </h1>
               
               <p style="font-size: 15px; line-height: 1.6; color: #94a3b8; margin: 0 0 24px 0;">
@@ -96,6 +106,7 @@ function getWelcomeTemplate({ fullName = 'Creator', appUrl = APP_URL }) {
 }
 
 function getLowCreditsTemplate({ fullName = 'Creator', remainingCredits = 5, upgradeUrl = `${APP_URL}/pricing` }) {
+  const safeName = escapeHtml(fullName)
   return `
 <!DOCTYPE html>
 <html lang="en">
@@ -123,7 +134,7 @@ function getLowCreditsTemplate({ fullName = 'Creator', remainingCredits = 5, upg
           <tr>
             <td style="padding: 36px; text-align: left;">
               <h1 style="font-size: 20px; font-weight: 700; color: #ffffff; margin: 0 0 16px 0;">
-                Heads up, ${fullName} ⚠️
+                Heads up, ${safeName} ⚠️
               </h1>
               
               <p style="font-size: 15px; line-height: 1.6; color: #94a3b8; margin: 0 0 20px 0;">

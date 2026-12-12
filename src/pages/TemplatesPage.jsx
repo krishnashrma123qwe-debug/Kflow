@@ -79,7 +79,7 @@ export default function TemplatesPage() {
         {/* Grid of Templates */}
         <div className="templates-page__grid">
           {filteredTemplates.map((tmpl, i) => {
-            const isPro = tmpl.creditCost >= 5 || tmpl.category === 'marketing' || tmpl.category === 'ecommerce'
+            const isPro = tmpl.creditCost >= 5 || tmpl.category === 'marketing' || tmpl.category === 'ecommerce' || tmpl.category === 'ads'
             return (
               <motion.div
                 key={tmpl.id}

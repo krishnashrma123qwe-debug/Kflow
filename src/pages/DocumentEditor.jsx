@@ -98,12 +98,16 @@ export default function DocumentEditor() {
     setAiSuggestion('');
 
     try {
+      let creditsMeta = null;
       const result = await generateContent({ 
         prompt, 
         brandVoice: profile?.brand_voice,
-        creditCost: cost
+        creditCost: cost,
+        onComplete: (_text, meta) => {
+          creditsMeta = meta;
+        }
       });
-      await useCredits(cost);
+      await useCredits(cost, creditsMeta?.serverDeducted ? creditsMeta.creditsRemaining : null);
       
       if (appendToEditor) {
         setDocumentContent(prev => prev + (prev.endsWith(' ') || prev.endsWith('\n') ? '' : ' ') + result);
@@ -112,7 +116,12 @@ export default function DocumentEditor() {
       }
     } catch (error) {
       console.error(`Error during ${action}:`, error);
-      alert('AI processing failed. Please check your API key settings or try again.');
+      if (error?.requiresUpgrade) {
+        setRequiredCredits(error.requiredCredits || cost);
+        setShowUpgradeModal(true);
+      } else {
+        alert(error?.message || 'AI processing failed. Please check your API key settings or try again.');
+      }
     } finally {
       setIsProcessing(false);
       setCurrentAction('');

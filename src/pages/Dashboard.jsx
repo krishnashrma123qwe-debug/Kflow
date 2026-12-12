@@ -98,9 +98,10 @@ function Dashboard() {
       setContentList(items || [])
     })
 
-    // Check if first time user needs onboarding
+    // Check if first time user needs onboarding (scoped per user id)
     try {
-      const completed = localStorage.getItem('cf_onboarding_completed')
+      const onboardingKey = user?.id ? `cf_onboarding_completed_${user.id}` : 'cf_onboarding_completed'
+      const completed = localStorage.getItem(onboardingKey)
       if (!completed) {
         setShowOnboarding(true)
       }
@@ -155,8 +156,10 @@ function Dashboard() {
       const dayLabel = d.toLocaleDateString('en-US', { weekday: 'short', month: 'numeric', day: 'numeric' })
       
       const itemsOnDay = contentList.filter(item => {
-        const itemDate = item.createdAt ? new Date(item.createdAt).toISOString().slice(0, 10) : ''
-        return itemDate === dateKey
+        if (!item.createdAt) return false
+        const parsed = new Date(item.createdAt)
+        if (Number.isNaN(parsed.getTime())) return false
+        return parsed.toISOString().slice(0, 10) === dateKey
       })
 
       const wordsOnDay = itemsOnDay.reduce((sum, it) => sum + (it.wordCount || it.content?.split(/\s+/).filter(Boolean).length || 0), 0)

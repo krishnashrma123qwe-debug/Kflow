@@ -122,7 +122,7 @@ const PRICING_TIERS = [
     price: 29,
     annual: 23,
     credits: '500 credits',
-    features: ['500 AI credits/month', '25 templates', 'Multi-platform export', 'Content calendar', 'Email support'],
+    features: ['500 AI credits/month', 'All 50+ templates', 'Multi-platform export', 'Content calendar', 'Email support'],
     cta: 'Start Free Trial',
     popular: false,
   },

@@ -86,19 +86,21 @@ export default function RepurposePage() {
     }
 
     try {
+      let lastMeta = null
       const results = await repurposeContent({
         originalContent: contentToRepurpose,
         originalPlatform,
         targetPlatforms,
         tone: selectedTone,
         brandVoice: profile?.brand_voice,
-        onPlatformComplete: (platform, text) => {
+        onPlatformComplete: (platform, text, meta) => {
+          lastMeta = meta
           setRepurposedResults(prev => ({ ...prev, [platform]: text }))
         }
       })
       
       setRepurposedResults(results)
-      useCredits(creditCost)
+      useCredits(creditCost, lastMeta?.serverDeducted ? lastMeta.creditsRemaining : null)
       
       // Save each repurposed piece to Supabase and cache
       for (const [plat, text] of Object.entries(results)) {
@@ -112,6 +114,10 @@ export default function RepurposePage() {
         })
       }
     } catch (err) {
+      if (err?.requiresUpgrade) {
+        setRequiredCredits(err.requiredCredits || creditCost)
+        setShowUpgradeModal(true)
+      }
       setError(err.message || 'Repurposing failed. Please try again.')
     } finally {
       setIsGenerating(false)

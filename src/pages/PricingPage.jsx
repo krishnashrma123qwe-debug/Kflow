@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '../contexts/AuthContext'
-import { loadLemonScript, startCheckout } from '../lib/lemonSqueezy'
+import { loadLemonScript, startCheckout, LEMON_CONFIG } from '../lib/lemonSqueezy'
 
 export default function PricingPage() {
   const { user, profile, upgradePlan } = useAuth()
@@ -11,6 +11,7 @@ export default function PricingPage() {
   const [checkoutPlan, setCheckoutPlan] = useState(null)
   const [isProcessing, setIsProcessing] = useState(false)
   const [successMessage, setSuccessMessage] = useState('')
+  const [checkoutError, setCheckoutError] = useState('')
 
   useEffect(() => {
     loadLemonScript()
@@ -60,9 +61,14 @@ export default function PricingPage() {
   ]
 
   const handleCheckout = (tier) => {
+    setCheckoutError('')
     if (tier.price === 0) {
       if (user) {
-        navigate('/dashboard')
+        if (profile?.plan_tier && profile.plan_tier !== 'free') {
+          window.open(`${LEMON_CONFIG.storeUrl}/billing`, '_blank', 'noopener,noreferrer')
+        } else {
+          navigate('/dashboard')
+        }
       } else {
         navigate('/signup')
       }
@@ -80,6 +86,13 @@ export default function PricingPage() {
       user,
       onSimulatorSuccess: (simulatedData) => {
         setCheckoutPlan({ ...tier, ...simulatedData })
+      },
+      onUnavailable: ({ name, isAnnual: wasAnnual, hasMonthlyFallback }) => {
+        if (wasAnnual && hasMonthlyFallback) {
+          setCheckoutError(`Annual checkout for ${name} is being finalized. Please switch to Monthly billing to upgrade now.`)
+        } else {
+          setCheckoutError(`Checkout for ${name} is temporarily unavailable. Please try again shortly.`)
+        }
       }
     })
   }
@@ -107,7 +120,7 @@ export default function PricingPage() {
           <span className={!annualBilling ? 'active' : ''}>Monthly</span>
           <button 
             className={`pricing-switch ${annualBilling ? 'pricing-switch--on' : ''}`}
-            onClick={() => setAnnualBilling(!annualBilling)}
+            onClick={() => { setAnnualBilling(!annualBilling); setCheckoutError('') }}
           >
             <span className="pricing-switch-thumb"></span>
           </button>
@@ -115,6 +128,22 @@ export default function PricingPage() {
             Annually <span className="save-badge">Save 20%</span>
           </span>
         </div>
+
+        {checkoutError && (
+          <div style={{
+            maxWidth: '640px',
+            margin: '0 auto var(--space-8)',
+            background: 'rgba(245, 158, 11, 0.12)',
+            border: '1px solid rgba(245, 158, 11, 0.35)',
+            color: '#fbbf24',
+            padding: '12px 16px',
+            borderRadius: '10px',
+            fontSize: '0.9rem',
+            textAlign: 'center'
+          }}>
+            ⚠️ {checkoutError}
+          </div>
+        )}
 
         {/* Tiers Grid */}
         <div className="pricing-grid">
@@ -155,7 +184,7 @@ export default function PricingPage() {
                   style={{ marginTop: 'auto' }}
                   disabled={user && profile?.plan_tier === 'free'}
                 >
-                  {user ? (profile?.plan_tier === 'free' ? '✓ Current Plan' : 'Downgrade to Free') : 'Get Started for Free'}
+                  {user ? (profile?.plan_tier === 'free' ? '✓ Current Plan' : 'Manage / Downgrade Plan ↗') : 'Get Started for Free'}
                 </button>
               ) : (
                 <button 

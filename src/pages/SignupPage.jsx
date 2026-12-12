@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { motion } from 'framer-motion'
 
@@ -12,6 +12,9 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false)
   const { signUp, signInWithGoogle, loginAsDemo, isDemoMode } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const returnTo = location.state?.returnTo || '/dashboard'
+  const returnState = location.state?.selectedTier ? { selectedTier: location.state.selectedTier } : undefined
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -29,12 +32,17 @@ export default function SignupPage() {
       const res = await signUp(email, password, fullName)
       if (res?.error) throw res.error
 
+      if (res?.isDuplicateUnconfirmed) {
+        setError('An account with this email already exists. Please sign in instead.')
+        return
+      }
+
       if (res?.data?.user && !res?.data?.session && !isDemoMode) {
         setSuccessMessage('🎉 Account created! We have sent a confirmation link to your email. Please check your inbox (and spam folder) to verify your account.')
         return
       }
 
-      navigate('/dashboard')
+      navigate(returnTo, { state: returnState })
     } catch (err) {
       const msg = err.message || ''
       if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
@@ -51,7 +59,7 @@ export default function SignupPage() {
     try {
       const { error: authError } = await signInWithGoogle()
       if (authError) throw authError
-      if (isDemoMode) navigate('/dashboard')
+      if (isDemoMode) navigate(returnTo, { state: returnState })
     } catch (err) {
       setError(err.message || 'Google sign-up failed')
     }
@@ -59,7 +67,7 @@ export default function SignupPage() {
 
   const handleDemoLogin = () => {
     loginAsDemo()
-    navigate('/dashboard')
+    navigate(returnTo, { state: returnState })
   }
 
   return (
@@ -168,7 +176,7 @@ export default function SignupPage() {
         </button>
 
         <p className="auth-card__footer">
-          Already have an account? <Link to="/login">Sign in</Link>
+          Already have an account? <Link to="/login" state={location.state}>Sign in</Link>
         </p>
 
         <p className="auth-card__terms">

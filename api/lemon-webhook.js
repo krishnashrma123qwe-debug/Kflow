@@ -46,7 +46,12 @@ export default async function handler(req, res) {
   const signature = req.headers['x-signature']
 
   // 2. Verify Lemon Squeezy HMAC signature
-  if (WEBHOOK_SECRET && signature) {
+  if (WEBHOOK_SECRET) {
+    if (!signature) {
+      console.error('Missing webhook signature header')
+      return res.status(401).json({ error: 'Missing webhook signature' })
+    }
+
     const hmac = crypto.createHmac('sha256', WEBHOOK_SECRET)
     const digest = Buffer.from(hmac.update(rawBodyBuffer).digest('hex'), 'utf8')
     const signatureBuffer = Buffer.from(signature, 'utf8')

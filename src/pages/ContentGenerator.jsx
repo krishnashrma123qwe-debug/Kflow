@@ -33,8 +33,21 @@ export default function ContentGenerator() {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   const [requiredCredits, setRequiredCredits] = useState(5)
   const [isProLock, setIsProLock] = useState(false)
+  const [selectedBrandVoice, setSelectedBrandVoice] = useState('')
   const [showExportMenu, setShowExportMenu] = useState(false)
   const outputRef = useRef(null)
+
+  useEffect(() => {
+    if (profile?.brand_voice) {
+      setSelectedBrandVoice(profile.brand_voice)
+    } else {
+      try {
+        const voices = JSON.parse(localStorage.getItem('cf_brand_voices') || '[]')
+        const active = voices.find(v => v.isDefault) || voices[0]
+        if (active?.description) setSelectedBrandVoice(active.description)
+      } catch { /* ignore */ }
+    }
+  }, [profile?.brand_voice])
 
   // Load history from Supabase & local cache
   useEffect(() => {
@@ -82,6 +95,7 @@ export default function ContentGenerator() {
     const creditCost = selectedTemplate?.creditCost || 5
     if (!hasCredits(creditCost)) {
       setRequiredCredits(creditCost)
+      setIsProLock(false)
       setShowUpgradeModal(true)
       setError(`Not enough credits. You need ${creditCost} credits but have ${profile?.credits_remaining ?? 0}.`)
       return
@@ -89,11 +103,17 @@ export default function ContentGenerator() {
 
     let prompt
     if (mode === 'template' && selectedTemplate) {
+      const textFields = (selectedTemplate.fields || []).filter(f => f.type === 'text' || f.type === 'textarea')
+      const hasAnyText = textFields.length === 0 || textFields.some(f => (fieldValues[f.id] || '').trim().length > 0)
+      if (!hasAnyText) {
+        setError(`Please fill in "${textFields[0].label}" before generating.`)
+        return
+      }
       prompt = buildPromptFromTemplate(selectedTemplate, fieldValues)
     } else if (mode === 'freeform' && freeformPrompt.trim()) {
       prompt = freeformPrompt
     } else {
-      setError('Please fill in the required fields or enter a prompt.')
+      setError('Please select a template or enter a prompt.')
       return
     }
 
@@ -106,7 +126,7 @@ export default function ContentGenerator() {
         template: selectedTemplate?.id || 'general',
         tone: selectedTone,
         platform: selectedTemplate?.platform || 'general',
-        brandVoice: profile?.brand_voice,
+        brandVoice: selectedBrandVoice || profile?.brand_voice,
         language: selectedLanguage,
         creditCost: creditCost,
         onChunk: (chunk, fullText) => {
@@ -115,13 +135,18 @@ export default function ContentGenerator() {
             outputRef.current.scrollTop = outputRef.current.scrollHeight
           }
         },
-        onComplete: (fullText) => {
+        onComplete: (fullText, meta) => {
           setGeneratedContent(fullText)
-          useCredits(creditCost)
+          useCredits(creditCost, meta?.serverDeducted ? meta.creditsRemaining : null)
           saveToHistory(fullText, selectedTemplate)
           setIsGenerating(false)
         },
         onError: (err) => {
+          if (err?.requiresUpgrade) {
+            setRequiredCredits(err.requiredCredits || creditCost)
+            setIsProLock(false)
+            setShowUpgradeModal(true)
+          }
           setError(err.message || 'Generation failed. Please try again.')
           setIsGenerating(false)
         }
@@ -137,6 +162,7 @@ export default function ContentGenerator() {
     const cost = 2
     if (!hasCredits(cost)) {
       setRequiredCredits(cost)
+      setIsProLock(false)
       setShowUpgradeModal(true)
       setError(`You need at least ${cost} credits to use the Co-Writer.`)
       return
@@ -158,19 +184,24 @@ export default function ContentGenerator() {
         template: 'general',
         tone: selectedTone,
         platform: selectedTemplate?.platform || 'general',
-        brandVoice: profile?.brand_voice,
+        brandVoice: selectedBrandVoice || profile?.brand_voice,
         language: selectedLanguage,
         creditCost: cost,
         onChunk: (chunk, fullText) => {
           setGeneratedContent(fullText)
         },
-        onComplete: (fullText) => {
+        onComplete: (fullText, meta) => {
           setGeneratedContent(fullText)
-          useCredits(cost)
+          useCredits(cost, meta?.serverDeducted ? meta.creditsRemaining : null)
           saveToHistory(fullText, selectedTemplate)
           setIsGenerating(false)
         },
         onError: (err) => {
+          if (err?.requiresUpgrade) {
+            setRequiredCredits(err.requiredCredits || cost)
+            setIsProLock(false)
+            setShowUpgradeModal(true)
+          }
           setError(err.message || 'Rewrite failed.')
           setIsGenerating(false)
         }
@@ -194,7 +225,7 @@ export default function ContentGenerator() {
       <Sidebar />
       <UpgradeModal 
         isOpen={showUpgradeModal} 
-        onClose={() => setShowUpgradeModal(false)} 
+        onClose={() => { setShowUpgradeModal(false); setIsProLock(false) }} 
         requiredCredits={requiredCredits} 
         currentCredits={profile?.credits_remaining ?? 0} 
         isProLock={isProLock}
@@ -346,11 +377,8 @@ export default function ContentGenerator() {
                           {voices.length > 0 ? (
                             <select
                               className="input"
-                              value={profile?.brand_voice || ''}
-                              onChange={(e) => {
-                                const v = voices.find(v => v.description === e.target.value)
-                                if (v) profile.brand_voice = v.description
-                              }}
+                              value={selectedBrandVoice || voices[0]?.description || ''}
+                              onChange={(e) => setSelectedBrandVoice(e.target.value)}
                             >
                               {voices.map(v => (
                                 <option key={v.id} value={v.description}>
@@ -443,11 +471,8 @@ export default function ContentGenerator() {
                       {voices.length > 0 ? (
                         <select
                           className="input"
-                          value={profile?.brand_voice || ''}
-                          onChange={(e) => {
-                            const v = voices.find(v => v.description === e.target.value)
-                            if (v) profile.brand_voice = v.description
-                          }}
+                          value={selectedBrandVoice || voices[0]?.description || ''}
+                          onChange={(e) => setSelectedBrandVoice(e.target.value)}
                         >
                           {voices.map(v => (
                             <option key={v.id} value={v.description}>

@@ -53,7 +53,7 @@ function Sidebar() {
   // Credits progress
   const creditsUsed = profile?.credits_remaining ?? 0
   const creditsLimit = profile?.credits_monthly_limit ?? 50
-  const creditsPct = creditsLimit > 0 ? Math.round((creditsUsed / creditsLimit) * 100) : 0
+  const creditsPct = creditsLimit > 0 ? Math.min(100, Math.max(0, Math.round((creditsUsed / creditsLimit) * 100))) : 0
   const isFreeTier = profile?.plan_tier === 'free'
 
   // User initials for avatar fallback
