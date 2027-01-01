@@ -2,27 +2,34 @@ name: Supabase Database Keep-Alive
 
 on:
   schedule:
-    # Runs at 06:00 UTC every 2 days to generate real DB activity and prevent 7-day inactivity pausing
-    - cron: '0 6 */2 * *'
+    # Runs twice daily (06:00 & 18:00 UTC) with multiple lightweight queries so Supabase registers daily DB activity
+    - cron: '0 6,18 * * *'
   workflow_dispatch: # Allows manual trigger from GitHub Actions tab
 
 jobs:
   ping-supabase:
     runs-on: ubuntu-latest
     steps:
-      - name: Query Supabase Database (Keep-Alive)
+      - name: Query Supabase Database & Auth (Keep-Alive)
         run: |
-          echo "Sending keep-alive query to Supabase PostgreSQL..."
+          echo "Sending keep-alive queries to Supabase..."
+          BASE_URL="https://jugugilllyiqmptesvxc.supabase.co"
           API_KEY="${{ secrets.VITE_SUPABASE_ANON_KEY || 'sb_publishable_MzD3Ealj3qzvvHNnNgj4sg_UUL707Ru' }}"
-          RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 \
-            -H "apikey: $API_KEY" \
-            -H "Authorization: Bearer $API_KEY" \
-            "https://jugugilllyiqmptesvxc.supabase.co/rest/v1/users?select=id&limit=1" || echo "000")
 
-          echo "HTTP Response Code: $RESPONSE"
-          if [ "$RESPONSE" -ge 200 ] && [ "$RESPONSE" -lt 400 ]; then
-            echo "✅ Supabase database is active and healthy! Inactivity timer reset."
-          else
-            echo "❌ Supabase did not respond cleanly (HTTP $RESPONSE). Check if the project is paused."
-            exit 1
-          fi
+          for endpoint in \
+            "/rest/v1/users?select=id&limit=1" \
+            "/rest/v1/templates?select=id&limit=1" \
+            "/rest/v1/content?select=id&limit=1" \
+            "/auth/v1/health"; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 \
+              -H "apikey: $API_KEY" \
+              -H "Authorization: Bearer $API_KEY" \
+              "${BASE_URL}${endpoint}" || echo "000")
+            echo "$endpoint -> HTTP $CODE"
+            if [ "$CODE" -lt 200 ] || [ "$CODE" -ge 400 ]; then
+              echo "❌ Supabase endpoint failed: $endpoint (HTTP $CODE)"
+              exit 1
+            fi
+          done
+
+          echo "✅ All Supabase endpoints active and healthy!"
